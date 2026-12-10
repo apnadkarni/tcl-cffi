@@ -39,6 +39,17 @@ source interface.ruff
 
 set title "Tcl CFFI package"
 
+set argv [lmap arg $argv {
+    if {$arg in {html nroff}} {
+        lappend formatters $arg
+        continue
+    }
+    set arg
+}]
+if {![info exists formats]} {
+    set formats [list html nroff]
+}
+
 set common [list \
                 -title $title \
                 -sortnamespaces false \
@@ -52,7 +63,7 @@ set common [list \
                 -copyright "Ashok P. Nadkarni" {*}$::argv
                ]
 
-if {[llength $argv] == 0 || "html" in $argv} {
+if {"html" in $formats} {
     ruff::document [list Concepts Cookbook $NS] \
         -format html \
         -outfile $NS.html \
@@ -60,7 +71,7 @@ if {[llength $argv] == 0 || "html" in $argv} {
         {*}$common
 }
 
-if {[llength $argv] == 0 || "nroff" in $argv} {
+if {"nroff" in $formats} {
     ruff::document [list Concepts Cookbook $NS] \
         -format nroff \
         -outfile $NS.3tcl \
