@@ -36,12 +36,13 @@ source cookbook.ruff
 source union.ruff
 source arena.ruff
 source interface.ruff
+source changes.ruff
 
 set title "Tcl CFFI package"
 
 set argv [lmap arg $argv {
     if {$arg in {html nroff}} {
-        lappend formatters $arg
+        lappend formats $arg
         continue
     }
     set arg
@@ -64,7 +65,7 @@ set common [list \
                ]
 
 if {"html" in $formats} {
-    ruff::document [list Concepts Cookbook $NS] \
+    ruff::document [list Concepts Cookbook $NS "Version history"] \
         -format html \
         -outfile $NS.html \
         -outdir [file join [file dirname [info script]] html] \

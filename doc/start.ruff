@@ -2,22 +2,19 @@ set start_page {
     # Getting started
 
     This package implements a *foreign function interface* (FFI) for Tcl.
+}
 
+append start_page "This documentation pertains to Version $version of the package."
+append start_page {
+    Other versions: [latest](https://cffi.magicsplat.com/latest), [2.0](https://cffi.magicsplat.com/v2.0)
+}
+
+append start_page {
     ## Overview
 
     A FFI provides the ability for Tcl to invoke, with some limitations,
     arbitrary functions from any dynamically linked shared library without
     having to write C code.
-
-    Calling a C function from a shared library using `cffi` involves
-
-    - Loading the library into the process by instantiating a [::cffi::Wrapper]
-    object.
-
-    - Defining commands that wrap the C functions of interest through method
-    calls on the [Wrapper][::cffi::Wrapper] object.
-
-    - Invoking the wrapped commands as any other Tcl commands.
 
     This page provides an introduction to the package. Details are described
     in
@@ -54,6 +51,16 @@ set start_page {
     in the build instructions. Also see [Limitations].
 
     ## Quick start
+
+    Calling a C function from a shared library using `cffi` involves
+
+    - Loading the library into the process by instantiating a [::cffi::Wrapper]
+    object.
+
+    - Defining commands that wrap the C functions of interest through method
+    calls on the [Wrapper][::cffi::Wrapper] object.
+
+    - Invoking the wrapped commands as any other Tcl commands.
 
     The following examples illustrate basic usage of the package. Most examples
     use Windows as they have standard system libraries in known locations. The

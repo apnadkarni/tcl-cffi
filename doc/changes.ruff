@@ -1,6 +1,6 @@
-namespace eval {Change log} {
+namespace eval {Version history} {
     variable _ruff_preamble {
-        ## Changes in v2.x
+        ## Changes in v2.1
 
         - New command [::cffi::rtti] to return metadata about program elements.
 
