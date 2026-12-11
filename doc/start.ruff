@@ -1,17 +1,9 @@
 set start_page {
     # Getting started
 
-    This package implements a *foreign function interface* (FFI) for Tcl.
-}
-
-append start_page "This documentation pertains to Version $version of the package."
-append start_page {
-    Other versions: [latest](https://cffi.magicsplat.com/latest), [2.0](https://cffi.magicsplat.com/v2.0)
-}
-
-append start_page {
     ## Overview
 
+    The `cffi` package implements a *foreign function interface* (FFI) for Tcl.
     A FFI provides the ability for Tcl to invoke, with some limitations,
     arbitrary functions from any dynamically linked shared library without
     having to write C code.
@@ -26,7 +18,7 @@ append start_page {
 
     [::cffi] - Reference documentation for commands in the `::cffi` namespace.
 
-    Some tutorial material is available at [magicsplat](https://www.magicsplat.com/blog/tags/cffi/)
+    Some tutorial material is available in the [magicsplat blog](https://www.magicsplat.com/blog/tags/cffi/)
     and the [examples](https://github.com/apnadkarni/tcl-cffi/tree/main/examples)
     directory in the repository.
 

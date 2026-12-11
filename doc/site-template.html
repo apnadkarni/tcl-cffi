@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"/>
+    <title>Tcl CFFI package</title>
+    <script>
+     (function () {
+         try {
+             var theme = localStorage.getItem("ruff_theme");
+             if (theme) {
+                 document.documentElement.classList.add("ruff-theme-" + theme);
+             }
+         } catch (e) {}
+     })();
+    </script>
+    <link rel='stylesheet' type='text/css' href='assets/ruff-min.css' />
+    <script type='text/javascript' src='assets/ruff-min.js'></script>
+</head>
+<body>
+    <div class='ruff-layout'>
+        <header class='ruff-layout-header ruff-hd'>
+            <a style='text-decoration:none;' href='cffi.html'>Tcl CFFI package</a>
+            <div id="ruffButtonBar">
+                <button id="ruffToggleTheme" onclick="ruffNextTheme()"></button>
+            </div>
+        </header>
+        <main class='ruff-layout-main ruff-bd'>
+            <p>
+                The <code>cffi</code> package implements a <i>foreign function
+                interface</i> (FFI) for Tcl. It permits a Tcl script to invoke
+                arbitrary functions from any dynamically linked shared library.
+            </p>
+            <p>
+                Click a link on the left for documentation for that version.
+        </main>
+        <nav class='ruff-nav'>
+            <ul >
+            </ul>
+        </nav>
+    </div>
+    <footer class='ruff-layout-footer ruff-ft'><div>&copy; Ashok P. Nadkarni</div></footer>
+    <script>document.documentElement.classList.add("ruff-theme-ready"); </script>
+</body></html>
