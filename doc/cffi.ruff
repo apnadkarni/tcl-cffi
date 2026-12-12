@@ -80,15 +80,19 @@ namespace eval ${NS}::help {
     }
     proc union {NAME} {
         # Returns a string describing field types in a [Union].
-        #   NAME - name of a [Union]
+        #   NAME - name of an [Union]
     }
     proc alias {NAME} {
         # Returns a string describing an [alias] definition.
-        #   NAME - name of a [alias]
+        #   NAME - name of an [alias]
     }
     proc enum {NAME} {
         # Returns a string describing an [enum] definition.
-        #   NAME - name of a [enum]
+        #   NAME - name of an [enum]
+    }
+    proc interface {NAME} {
+        # Returns a string describing an [Interface] definition.
+        #   NAME - name of an [Interface]
     }
 
     namespace export *
@@ -97,9 +101,10 @@ namespace eval ${NS}::help {
 
 namespace eval ${NS}::rtti {
     proc function {NAME} {
-        # Returns a dictionary with the metadata of a function definition.
-        #   NAME - name of a wrapped function. This resolved in the context
-        #          of the caller.
+        # Returns a dictionary with the metadata of a function or interface
+        # method definition.
+        #   NAME - name of a wrapped function or method. This resolved in the
+        #          context of the caller.
         #
         # The returned dictionary has the following keys.
         # Doc - documentation string for the function if any (optional).
@@ -107,7 +112,8 @@ namespace eval ${NS}::rtti {
         # Params - list of parameter definitions. Each element is a dictionary with
         #   keys `Name` and `Type` holding the parameter name and its type.
         # Return - The return type of the function (optional)
-        # Type - the string "function"
+        # Type - the string "function" for function definitions or "method"
+        #   for interface methods.
     }
     proc functions {{PATTERN *}} {
         # Returns a list of CFFI-wrapped functions matching the pattern `PATTERN`.
@@ -190,6 +196,24 @@ namespace eval ${NS}::rtti {
         # fully qualified. Only the tail of the pattern is treated as a
         # glob pattern.
     }
+    proc interface {NAME} {
+        # Returns a dictionary with the metadata of a [Interface] definition.
+        #   NAME - name of the [Interface]. This is resolved in the context
+        #          of the caller.
+        # The returned dictionary has the following keys.
+        # Doc - documentation string for the interface if any (optional).
+        # Name - fully qualified name of the [Interface]
+        # Methods - list of alternating interface name and nested list of
+        #   method names defined by that interface.
+        # Super - the inherited interface, if any (optional)
+        # Type - the string "interface"
+    }
+    proc interfaces {{PATTERN *}} {
+        # Returns a list of [Interface] names matching the pattern `PATTERN`.
+        #   PATTERN - glob pattern to match. The pattern is resolved in the same
+        #             manner as Tcl's `info commands`.
+    }
+
 
     namespace export *
     namespace ensemble create

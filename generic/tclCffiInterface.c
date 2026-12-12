@@ -416,8 +416,8 @@ CffiInterfaceInstanceCmd(ClientData cdata,
     static const Tclh_SubCommand subCommands[] = {
         {"destroy", 0, 0, "", CffiInterfaceDestroyCmd},
         {"id", 0, 0, "", NULL},
-        {"methods", 1, 3, "", CffiInterfaceMethodsCmd},
-        {"stdmethods", 1, 3, "", CffiInterfaceStdMethodsCmd},
+        {"methods", 1, 5, "METHODLIST ?-disposemethod METHODNAME? ?-documented?", CffiInterfaceMethodsCmd},
+        {"stdmethods", 1, 5, "METHODLIST ?-disposemethod METHODNAME? ?-documented?", CffiInterfaceStdMethodsCmd},
         {NULL}};
     enum cmdOpt { DESTROY, ID, METHODS, STDMETHODS };
     int cmdIndex;

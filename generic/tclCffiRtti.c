@@ -22,13 +22,12 @@ CffiRttiInterfaceCmd(CffiInterpCtx *ipCtxP, Tcl_Obj *nameObj)
     CffiInterface *ifcP = (CffiInterface *)cmdInfo.objClientData;
 
     Tcl_Obj *resultObjs[10];
-    Tcl_Obj *nameKeyObj = Tcl_NewStringObj("Name", 4);
     Tcl_Obj *docKeyObj  = Tcl_NewStringObj("Doc", 3);
     Tcl_IncrRefCount(docKeyObj); /* Because may not be used */
 
     resultObjs[0]       = Tcl_NewStringObj("Type", 4);
     resultObjs[1]       = Tcl_NewStringObj("interface", 9);
-    resultObjs[2]       = nameKeyObj;
+    resultObjs[2]       = Tcl_NewStringObj("Name", 4);
     resultObjs[3]       = ifcP->nameObj;
     resultObjs[4]       = Tcl_NewStringObj("Methods", 7);
     resultObjs[5]       = Tcl_NewListObj(0, NULL);
@@ -42,24 +41,13 @@ CffiRttiInterfaceCmd(CffiInterpCtx *ipCtxP, Tcl_Obj *nameObj)
         resultObjs[resultObjCount++] = ifcP->docObj;
     }
     while (ifcP) {
-        Tcl_Obj *ifcObjs[2];
-        ifcObjs[0] = ifcP->nameObj;
-        ifcObjs[1] = Tcl_NewListObj(0, NULL);
+        Tcl_ListObjAppendElement(NULL, resultObjs[5], ifcP->nameObj);
+        Tcl_Obj *methodNames = Tcl_NewListObj(0, NULL);
         for (Tcl_Size i = ifcP->nInheritedMethods; i < ifcP->nMethods; ++i) {
-            Tcl_Obj *methodObjs[4];
-            int methodObjCount = 2;
-            methodObjs[0] = nameKeyObj;
-            methodObjs[1] = ifcP->vtable[i].methodNameObj;
-	    if (ifcP->vtable->docObj) {
-                methodObjs[2] = docKeyObj;
-                methodObjs[3] = ifcP->vtable->docObj;
-                methodObjCount = 4;
-            }
             Tcl_ListObjAppendElement(
-                NULL, ifcObjs[1], Tcl_NewListObj(methodObjCount, methodObjs));
+                NULL, methodNames, ifcP->vtable[i].methodNameObj);
         }
-        Tcl_ListObjAppendElement(
-            NULL, resultObjs[5], Tcl_NewListObj(2, ifcObjs));
+        Tcl_ListObjAppendElement(NULL, resultObjs[5], methodNames);
         ifcP = ifcP->baseIfcP;
     }
     Tcl_SetObjResult(ipCtxP->interp,

@@ -85,11 +85,8 @@ proc cffi::help {args} {
                         lappend text "  Superclass: [dict get $info Super]"
                     }
                     lappend text "  Methods:"
-                    foreach ifc_methods [dict get $info Methods] {
-                        lassign $ifc_methods ifc_name methods
-                        set method_text [lsort -dictionary [lmap method $methods {
-                            dict get $method Name
-                        }]]
+                    foreach {ifc_name methods} [dict get $info Methods] {
+                        set method_text [lsort -dictionary $methods]
                         lappend text [string cat {    } [join $method_text { }] " " ($ifc_name)]
                     }
                     if {[dict exists $info Doc]} {

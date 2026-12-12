@@ -89,6 +89,24 @@ namespace eval ${NS}::test {
     } -body {
         cffi::help int_to_int
     } -result "Syntax: ::cffi::test::int_to_int -> int"
+    test help-function-7 {help with doc} -setup {
+        # Note bogus params, but no matter, not actually calling
+        testDll function int_to_int void {} {Converts int to int}
+    } -cleanup {
+        rename int_to_int {}
+    } -body {
+        cffi::help function int_to_int
+    } -result "Syntax: ::cffi::test::int_to_int\nConverts int to int"
+    test help-function-8 {help with doc - functions -documented} -setup {
+        # Note bogus params, but no matter, not actually calling
+        testDll functions {
+            int_to_int void {} {Converts int to int}
+        } -documented
+    } -cleanup {
+        rename int_to_int {}
+    } -body {
+        cffi::help function int_to_int
+    } -result "Syntax: ::cffi::test::int_to_int\nConverts int to int"
 
     ## help struct
     set desc {Struct: ::TestStruct
@@ -117,18 +135,38 @@ namespace eval ${NS}::test {
         cffi::help struct ::TestStruct
     } -result $desc
 
-    test help-struct-1 {help struct} -body {
+    test help-struct-1 {help struct implicit} -body {
         cffi::help ::TestStruct
     } -result $desc
 
+    test help-struct-2 {help struct with documentation} -setup {
+        cffi::Struct create S {i int} -document "This is struct S"
+    } -body {
+        cffi::help struct S
+    } -cleanup {
+        S destroy
+    } -result {Struct: ::cffi::test::S
+  Fields:
+    i: int
+This is struct S}
 
     ## help union
     test help-union-0 {help union} -body {
         cffi::help union ::TestUnion
     } -result "Union: ::TestUnion\n  Fields:\n    i: int\n    dbl: double\n    uc: uchar"
-    test help-union-1 {help union} -body {
+    test help-union-1 {help union implicit} -body {
         cffi::help ::TestUnion
     } -result "Union: ::TestUnion\n  Fields:\n    i: int\n    dbl: double\n    uc: uchar"
+    test help-union-2 {help union with documentation} -setup {
+        cffi::Union create U {i int} -document "This is union U"
+    } -body {
+        cffi::help union U
+    } -cleanup {
+        U destroy
+    } -result {Union: ::cffi::test::U
+  Fields:
+    i: int
+This is union U}
 
     ## help enum
     test help-enum-0 {help enum} -setup {
@@ -156,7 +194,7 @@ namespace eval ${NS}::test {
         cffi::help alias A
     } -result "Alias: A\n  Body: int bitmask"
 
-    test help-alias-1 {help alias} -setup {
+    test help-alias-1 {help alias implicit} -setup {
         cffi::alias define A {int bitmask}
     } -cleanup {
         cffi::alias delete A
@@ -166,35 +204,61 @@ namespace eval ${NS}::test {
 
     ## help interface
     test help-interface-0 {help interface} -setup {
-        Interface create BaseInterface
-        BaseInterface methods {
+        Interface create Base
+        Base methods {
             get int {}
             set int {a int}
             delete void {}
         }
     } -body {
-        cffi::help interface BaseInterface
+        cffi::help interface Base
     } -cleanup {
-        rename BaseInterface {}
-    } -result "Interface: ::cffi::test::BaseInterface\n  Methods:\n    delete get set (::cffi::test::BaseInterface)"
+        rename Base {}
+    } -result "Interface: ::cffi::test::Base\n  Methods:\n    delete get set (::cffi::test::Base)"
 
     test help-interface-1 {help interface} -setup {
-        Interface create BaseInterface
-        BaseInterface methods {
+        Interface create Base
+        Base methods {
             get int {}
             set int {a int}
             delete void {}
         }
-        Interface create DerivedInterface -inherit BaseInterface
-        DerivedInterface methods {
+        Interface create Derived -inherit Base
+        Derived methods {
             setmax int {a int b int}
         }
     } -body {
-        cffi::help interface DerivedInterface
+        cffi::help interface Derived
     } -cleanup {
-        rename DerivedInterface {}
-        rename BaseInterface {}
-    } -result "Interface: ::cffi::test::DerivedInterface\n  Superclass: ::cffi::test::BaseInterface\n  Methods:\n    setmax (::cffi::test::DerivedInterface)\n    delete get set (::cffi::test::BaseInterface)"
+        rename Derived {}
+        rename Base {}
+    } -result "Interface: ::cffi::test::Derived\n  Superclass: ::cffi::test::Base\n  Methods:\n    setmax (::cffi::test::Derived)\n    delete get set (::cffi::test::Base)"
+
+    test help-interface-2 {help interface implicit} -setup {
+        Interface create Base
+        Base methods {
+            get int {}
+            set int {a int}
+            delete void {}
+        }
+    } -body {
+        cffi::help Base
+    } -cleanup {
+        rename Base {}
+    } -result "Interface: ::cffi::test::Base\n  Methods:\n    delete get set (::cffi::test::Base)"
+
+    test help-interface-3 {help interface - documented} -setup {
+        Interface create Base -document {This is the Base interface}
+        Base methods {
+            get int {}
+            set int {a int}
+            delete void {}
+        }
+    } -body {
+        cffi::help interface Base
+    } -cleanup {
+        rename Base {}
+    } -result "Interface: ::cffi::test::Base\n  Methods:\n    delete get set (::cffi::test::Base)\nThis is the Base interface"
 
     # rtti
 
@@ -514,30 +578,30 @@ namespace eval ${NS}::test {
         rename twoargs-alias {}
     } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function} function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function}}
     test rtti-function-5 {rtti function for method} -setup {
-        Interface create BaseInterface
-        BaseInterface methods {
+        Interface create Base
+        Base methods {
             get int {}
             set int {a int}
             delete void {}
         }
     } -body {
-        cffi::rtti function BaseInterface.set
+        cffi::rtti function Base.set
     } -cleanup {
-        rename BaseInterface ""
-    } -result {Type method Name ::cffi::test::BaseInterface.set Params {{Name pSelf Type {pointer.::cffi::test::BaseInterface in}} {Name a Type {int in}}} Return int}
+        rename Base ""
+    } -result {Type method Name ::cffi::test::Base.set Params {{Name pSelf Type {pointer.::cffi::test::Base in}} {Name a Type {int in}}} Return int}
 
     test rtti-function-6 {rtti function for documented method} -setup {
-        Interface create BaseInterface
-        BaseInterface methods {
+        Interface create Base
+        Base methods {
             get int {} {docs for get}
             set int {a int} {docs for set}
             delete void {} {docs for delete}
         } -documented
     } -body {
-        cffi::rtti function BaseInterface.get
+        cffi::rtti function Base.get
     } -cleanup {
-        rename BaseInterface ""
-    } -result {Type method Name ::cffi::test::BaseInterface.get Params {{Name pSelf Type {pointer.::cffi::test::BaseInterface in}}} Return int Doc {docs for get}}
+        rename Base ""
+    } -result {Type method Name ::cffi::test::Base.get Params {{Name pSelf Type {pointer.::cffi::test::Base in}}} Return int Doc {docs for get}}
 
     ## rtti struct
     test rtti-struct-0 {rtti struct} -setup {
@@ -555,6 +619,23 @@ namespace eval ${NS}::test {
     } -cleanup {
         S destroy
     } -result {Name ::cffi::test::S Type struct Fields {{Name c Type schar} {Name i Type int}} Doc {S documentation}}
+
+    ## rtti union
+    test rtti-union-0 {rtti union} -setup {
+        cffi::Union create U "c schar i int"
+    } -body {
+        cffi::rtti union U
+    } -cleanup {
+        U destroy
+    } -result {Name ::cffi::test::U Type union Fields {{Name c Type schar} {Name i Type int}}}
+
+    test rtti-union-1 {rtti union with docstring} -setup {
+        cffi::Union create U "c schar i int" -document {U documentation}
+    } -body {
+        cffi::rtti union U
+    } -cleanup {
+        U destroy
+    } -result {Name ::cffi::test::U Type union Fields {{Name c Type schar} {Name i Type int}} Doc {U documentation}}
 
     ## rtti alias
     test rtti-alias-0 {rtti alias} -setup {
@@ -576,35 +657,35 @@ namespace eval ${NS}::test {
 
     ## interface doc, interface members doc
     test rtti-interface-0 {rtti interface} -setup {
-        Interface create BaseInterface
-        BaseInterface methods {
+        Interface create Base
+        Base methods {
             get int {}
             set int {a int}
             delete void {}
         }
-        Interface create DerivedInterface -inherit BaseInterface
-        DerivedInterface methods {
+        Interface create Derived -inherit Base
+        Derived methods {
             setmax int {a int b int}
         }
     } -body {
-        cffi::rtti interface DerivedInterface
+        cffi::rtti interface Derived
     } -cleanup {
-        rename DerivedInterface {}
-        rename BaseInterface {}
-    } -result {Type interface Name ::cffi::test::DerivedInterface Methods {{::cffi::test::DerivedInterface {{Name setmax}}} {::cffi::test::BaseInterface {{Name get} {Name set} {Name delete}}}} Super ::cffi::test::BaseInterface}
+        rename Derived {}
+        rename Base {}
+    } -result {Type interface Name ::cffi::test::Derived Methods {::cffi::test::Derived setmax ::cffi::test::Base {get set delete}} Super ::cffi::test::Base}
 
     test rtti-interface-1 {rtti interface with documentation} -setup {
-        Interface create BaseInterface -document {This is Base}
-        BaseInterface methods {
+        Interface create Base -document {This is Base}
+        Base methods {
             get int {}
             set int {a int}
             delete void {}
         }
     } -body {
-        cffi::rtti interface BaseInterface
+        cffi::rtti interface Base
     } -cleanup {
-        rename BaseInterface {}
-    } -result {Type interface Name ::cffi::test::BaseInterface Methods {{::cffi::test::BaseInterface {{Name get} {Name set} {Name delete}}}} Doc {This is Base}}
+        rename Base {}
+    } -result {Type interface Name ::cffi::test::Base Methods {::cffi::test::Base {get set delete}} Doc {This is Base}}
 
 }
 
