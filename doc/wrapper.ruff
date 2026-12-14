@@ -3,13 +3,20 @@ namespace eval $NS {}
 oo::class create ${NS}::Wrapper {
     constructor {path} {
         # Wraps a shared library / DLL, loading it in the process.
-        #   path - path to the shared library.
+        #   path - path to the shared library. If value is `C Runtime`,
+	#     it is interpreted as the C runtime library.
         #
         # It is strongly recommended that the path to the shared library be
         # specified as an absolute path. Otherwise, it is located in a
         # system-specific manner involving operating system version, environment
         # variables, registry settings (on Windows), phase of the moon etc..
         # This is not advisable for both reliability and security reasons.
+        #
+        # When `path` is passed as `C Runtime`, the returned object wraps
+        # the C runtime library. On platforms where multiple runtimes may be
+        # loaded into the process, no assumption should be made about which
+        # specific runtime is bound, in particular memory allocators, file
+        # descriptors should not cross runtime boundaries.
         #
         # When no longer needed, the object can be deleted in the usual manner
         # (via `rename` to an empty string) or by invoking its `destroy` method.

@@ -5,6 +5,10 @@
  * See the file LICENSE for license
  */
 
+#ifndef _WIN32
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#endif
 #include "tclCffiInt.h"
 
 void CffiLibCtxUnref(CffiLibCtx *ctxP)
@@ -54,17 +58,79 @@ void *CffiLibFindSymbol(Tcl_Interp *ip, CffiLoadHandle libH, Tcl_Obj *symbolObj)
     return addr;
 }
 
+/* Function: CffiGetCRTHandle
+ * Gets a handle to the C runtime library.
+ *
+ * Parameters:
+ * ip - interpreter
+ * crtPathObjPP - location to hold path to the CRT on success. On return,
+ *   its ref count is already incremented on the caller's behalf.
+ *
+ * Returns:
+ * A handle or NULL on error.
+ */
+static CffiLoadHandle CffiGetCRTHandle(Tcl_Interp *ip, Tcl_Obj **crtPathObjP)
+{
+    CffiLoadHandle dlH;
+    Tcl_Obj *pathObj;
+    int code;
+
+#ifndef CFFI_USE_TCLLOAD
+    return NULL; /* Not implemented */
+#else
+#ifdef _WIN32
+
+    HMODULE h;
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
+                               | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (const char *)&_fmode,
+                           &h)) {
+        WCHAR path[MAX_PATH];
+        DWORD dw = GetModuleFileNameW(h, path, MAX_PATH);
+        if (dw == 0 || dw == MAX_PATH) {
+            /* failed or truncated */
+            return NULL;
+        }
+        pathObj = Tclh_ObjFromWinChars(NULL, path, dw);
+    }
+
+#else
+
+    Dl_info info;
+    if (!dladdr((void *)&strtoul, &info) && info.dli_fname) {
+        return NULL;
+    }
+    pathObj = Tcl_NewStringObj(info.dli_fname, -1);
+
+#endif
+
+    Tcl_IncrRefCount(pathObj);
+    code = Tcl_LoadFile(ip, pathObj, NULL, 0, NULL, &dlH);
+    if (code == TCL_OK) {
+        *crtPathObjP = pathObj;
+        return dlH;
+    } else {
+        if (pathObj)
+            Tcl_DecrRefCount(pathObj);
+        return NULL;
+    }
+
+#endif
+}
+
 /* Function: CffiLibLoad
  * Loads shared library and returns an allocated context for it.
  *
  * Parameters:
  * ip - interpreter
- * pathObj - path to the shared library
+ * pathObj - path to the shared library. Function may bounce the reference
+ *   count, so caller should hold a reference to retain it.
  * ctxPP - location to store pointer to allocated context.
  *
  * If *pathObj* is NULL or contains an empty string, it is interpreted
  * as the path to the executable as returned by the Tcl
- * *info nameofexecutable* command.
+ * *info nameofexecutable* command. If it is "C Runtime", it is interpreter
+ * as the path to the C runtime.
  *
  * Returns:
  * A Tcl return code.
@@ -95,15 +161,24 @@ CffiResult CffiLibLoad(Tcl_Interp *ip, Tcl_Obj *pathObj, CffiLibCtx **ctxPP)
     CFFI_ASSERT(pathObj);
     CFFI_ASSERT(pathP);
 
-    /* Tcl_LoadFile does not like objects with refcount > 0 */
+    /* Tcl_LoadFile needs refcount > 0 */
     Tcl_IncrRefCount(pathObj);
 
+    if (!strcmp("C Runtime", Tcl_GetString(pathObj))) {
+        Tcl_Obj *crtObj;
+        dlH = CffiGetCRTHandle(ip, &crtObj);
+        if (dlH) {
+            Tcl_DecrRefCount(pathObj);
+            pathObj = crtObj; /* crtObj ref count already incremented! */
+        }
+    } else {
 #ifdef CFFI_USE_TCLLOAD
-    if (Tcl_LoadFile(ip, pathObj, NULL, 0, NULL, &dlH) != TCL_OK)
-        dlH = NULL;
+        if (Tcl_LoadFile(ip, pathObj, NULL, 0, NULL, &dlH) != TCL_OK)
+            dlH = NULL;
 #else
-    dlH = dlLoadLibrary(pathP);
+        dlH = dlLoadLibrary(pathP);
 #endif
+    }
 
     if (dlH == NULL) {
         Tcl_Obj *errorObj;
