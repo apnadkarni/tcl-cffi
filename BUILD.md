@@ -56,12 +56,14 @@ make test
 make install
 ```
 
-The above assumes Tcl is also installed in standard system locations. The 
+The above assumes Tcl is also installed in standard system locations. The
 `--with-libffi` option need not be specified as `libffi` is the default back end.
 
-The above commands will statically link `libffi`. To use the `libffi` shared
-library, add the `--disable-staticffi` option to the `configure` command.
-This may be necessary with some `libffi` distributions to avoid link errors.
+The above commands will dynamically link `libffi` on all platforms except
+MingW64 where it will be statically linked. To explicitly specify static or
+dynamic linking, pass `--enable-staticffi` or `--disable-staticffi` to the
+`configure` command. This may be necessary with some `libffi` distributions to
+avoid link errors.
 
 If `libffi` include files and libraries are not in a standard location in
 the compiler or linker search paths, the `CFLAGS` and / or `LDFLAGS` environment

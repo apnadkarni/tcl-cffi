@@ -2,6 +2,9 @@ namespace eval {Version history} {
     variable _ruff_preamble {
         ## Changes in v2.1
 
+        - The C runtime can be wrapped by passing `C Runtime` as the path
+        to `cffi::Wrapper`.
+
         - New command [::cffi::rtti] to return metadata about program elements.
 
         - Functions, interfaces, structs and unions may have documentation
@@ -10,6 +13,8 @@ namespace eval {Version history} {
         - Commands `help functions` and `help stdcalls` removed. Use [::cffi::rtti]
         instead. The content of returned by other `help` commands has changed.
         *Incompatibility*.
+
+        - Libffi is now dynamically bound by default on all non-Windows platforms.
 
 
         ## Changes in [v2.0](https://cffi.magicsplat.com/v2.0)

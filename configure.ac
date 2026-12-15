@@ -150,10 +150,24 @@ AC_ARG_WITH([libffi],
                            [use libffi for foreign function calls [--with-libffi=yes]]),
             [], [with_libffi=default])
 
+# On platforms other than MinGW64, default to linking libffi as shared as
+# some platforms do not ship libffi static libraries with -fPIC causing
+# link failures.
+AC_CACHE_CHECK([for MinGW-w64], [cffi_cv_mingw_w64],
+               [AC_COMPILE_IFELSE(
+                    [AC_LANG_PROGRAM(
+                         [[#include <stdlib.h>   /* pulls in _mingw.h */
+                           #ifndef __MINGW64_VERSION_MAJOR
+                           #error not MinGW-w64
+                           #endif]],
+                           [[]])],
+                         [cffi_cv_mingw_w64=yes],
+                         [cffi_cv_mingw_w64=no])])
+
 AC_ARG_ENABLE([staticffi],
               AS_HELP_STRING([--disable-staticffi],
                              [statically link ffi library [--enable-staticffi]]),
-	      [], [enable_staticffi=yes])
+	      [], [enable_staticffi=$cffi_cv_mingw_w64])
 
 AC_ARG_WITH([dyncall],
             AS_HELP_STRING([--with-dyncall],
