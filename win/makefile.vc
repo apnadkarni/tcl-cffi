@@ -60,7 +60,15 @@ EXTDIR = $(ROOT)\external-libs\win\$(BUILDDIRTOP)
 !else
 !message *** Could not locate $(KEYFILE) in $(EXTDIR).
 !message *** Please check path or see instructions in makefile.vc
-!error Could not locate external libraries.
+!error *** Could not locate external libraries.
+!endif
+
+# Warn if tclh is missing
+!if !exist("$(ROOT)\tclh\include\tclhBase.h")
+!message *** tclh git submodule missing. Run the following command in
+!message *** in source route directory to update.
+!message ***     git submodule update --init --recursive
+!error Build aborted.
 !endif
 
 # Define the object files and resource file that make up the extension.
