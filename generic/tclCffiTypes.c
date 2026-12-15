@@ -532,7 +532,7 @@ CffiTypeParseArraySize(const char *lbStr, CffiType *typeP)
     nfields = sscanf(lbStr, "%d%c%c", &count, &rightbracket, &ch);
     if (nfields == 2) {
         /* Count specified as an integer */
-        if (count <= 0 || count >= TCL_SIZE_MAX || rightbracket != ']')
+        if (count <= 0 || (Tcl_Size) count >= TCL_SIZE_MAX || rightbracket != ']')
             return TCL_ERROR;
         typeP->arraySize = count;
         if (typeP->countHolderObj) {
