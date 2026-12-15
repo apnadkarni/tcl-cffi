@@ -695,9 +695,10 @@ CffiStructInitSizeField(const CffiStruct *structP,
  * Parameters:
  * ip - interpreter
  * nameObj - name of the struct
+ * structObj - structure definition
+ * docObj - doc string. May be NULL.
  * baseType - CFFI_K_TYPE_STRUCT or CFFI_K_TYPE_UNION
  * pack - packing (0 for natural alignment)
- * structObj - structure definition
  * structPP - pointer to location to store pointer to internal form.
  *
  * Returns:
@@ -706,7 +707,7 @@ CffiStructInitSizeField(const CffiStruct *structP,
  * in the interpreter.
  *
  */
-static CffiResult
+CffiResult
 CffiStructParse(CffiInterpCtx *ipCtxP,
                 Tcl_Obj *nameObj,
                 Tcl_Obj *structObj,

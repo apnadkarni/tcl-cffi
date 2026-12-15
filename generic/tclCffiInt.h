@@ -150,6 +150,29 @@ CFFI_INLINE int CffiTypeIsInteger(CffiBaseType type) {
             && type <= CFFI_K_LAST_INTEGER_TYPE);
 }
 
+#if CHAR_MIN == 0
+#define CFFI_K_TYPE_CHAR CFFI_K_TYPE_UCHAR
+#else
+#define CFFI_K_TYPE_CHAR CFFI_K_TYPE_SCHAR
+#endif
+
+#define CFFI_BASETYPE_NAME(baseType_) cffiBaseTypes[baseType_].token
+#define CFFI_BASETYPE_FROM_CVALUE(value_)          \
+    _Generic((value_),                             \
+	       _Bool: (sizeof(_Bool) == 1? CFFI_K_TYPE_UCHAR : CFFI_K_TYPE_UINT), \
+        char: CFFI_K_TYPE_CHAR,                    \
+        signed char: CFFI_K_TYPE_SCHAR,            \
+        unsigned char: CFFI_K_TYPE_UCHAR,          \
+        signed short: CFFI_K_TYPE_SHORT,           \
+        unsigned short: CFFI_K_TYPE_USHORT,        \
+        signed int: CFFI_K_TYPE_INT,               \
+        unsigned int: CFFI_K_TYPE_UINT,            \
+        signed long: CFFI_K_TYPE_LONG,             \
+        unsigned long: CFFI_K_TYPE_ULONG,          \
+        signed long long: CFFI_K_TYPE_LONGLONG,    \
+        unsigned long long: CFFI_K_TYPE_ULONGLONG, \
+        float: CFFI_K_TYPE_FLOAT,                  \
+        double: CFFI_K_TYPE_DOUBLE)
 
 /*
  * Context types when parsing type definitions.
@@ -739,6 +762,13 @@ CffiResult CffiStructToObj(CffiInterpCtx *ipCtxP,
                            Tcl_Obj **valueObjP);
 CffiResult
 CffiStructObjDefault(CffiInterpCtx *ipCtxP, CffiStruct *structP, void *valueP);
+CffiResult CffiStructParse(CffiInterpCtx *ipCtxP,
+                           Tcl_Obj *nameObj,
+                           Tcl_Obj *structObj,
+                           Tcl_Obj *docObj,
+                           CffiBaseType baseType,
+                           int pack,
+                           CffiStruct **structPP);
 
 CffiResult CffiNativeScalarFromObj(CffiInterpCtx *ipCtxP,
                                    const CffiTypeAndAttrs *typeAttrsP,

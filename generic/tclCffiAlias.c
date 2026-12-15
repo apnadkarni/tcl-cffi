@@ -8,6 +8,7 @@
 #include "tclCffiInt.h"
 #include <sys/types.h>
 #include <stdbool.h>
+#include <sys/stat.h>
 
 CffiResult
 CffiAliasLookup(CffiInterpCtx *ipCtxP,
@@ -349,58 +350,26 @@ CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP, Tcl_Obj *objP)
 {
     const char *s;
 
-    /*
-     * Various macros to detect size and signedness at compile and runtime
-     */
-#define SIGNEDTYPEINDEX(type_)                              \
-    do {                                                    \
-        if (sizeof(type_) == sizeof(signed char))           \
-            typeIndex = CFFI_K_TYPE_SCHAR;                  \
-        else if (sizeof(type_) == sizeof(signed short))     \
-            typeIndex = CFFI_K_TYPE_SHORT;                  \
-        else if (sizeof(type_) == sizeof(signed int))       \
-            typeIndex = CFFI_K_TYPE_INT;                    \
-        else if (sizeof(type_) == sizeof(signed long))      \
-            typeIndex = CFFI_K_TYPE_LONG;                   \
-        else if (sizeof(type_) == sizeof(signed long long)) \
-            typeIndex = CFFI_K_TYPE_LONGLONG;               \
-        else                                                \
-            CFFI_ASSERT(0);                                 \
+#define ADDTYPEINDEX(alias_, existingIndex_)                              \
+    do {                                                                  \
+        if (CffiAliasAddStr(                                              \
+                ipCtxP, alias_, CFFI_BASETYPE_NAME(existingIndex_), NULL) \
+            != TCL_OK)                                                    \
+            return TCL_ERROR;                                             \
     } while (0)
 
-#define UNSIGNEDTYPEINDEX(type_)                              \
-    do {                                                      \
-        if (sizeof(type_) == sizeof(unsigned char))           \
-            typeIndex = CFFI_K_TYPE_UCHAR;                    \
-        else if (sizeof(type_) == sizeof(unsigned short))     \
-            typeIndex = CFFI_K_TYPE_USHORT;                   \
-        else if (sizeof(type_) == sizeof(unsigned int))       \
-            typeIndex = CFFI_K_TYPE_UINT;                     \
-        else if (sizeof(type_) == sizeof(unsigned long))      \
-            typeIndex = CFFI_K_TYPE_ULONG;                    \
-        else if (sizeof(type_) == sizeof(unsigned long long)) \
-            typeIndex = CFFI_K_TYPE_ULONGLONG;                \
-        else                                                  \
-            CFFI_ASSERT(0);                                   \
+#define MAPINTTYPE(type_, typeIndex_)                \
+    do {                                             \
+        type_ val = 0;                               \
+        (void)val;                                   \
+        typeIndex_ = CFFI_BASETYPE_FROM_CVALUE(val); \
     } while (0)
 
-#define ADDTYPEINDEX(alias_, existingIndex_)                               \
-    do {                                                                   \
-        if (CffiAliasAddStr(                                               \
-                ipCtxP, alias_, cffiBaseTypes[existingIndex_].token, NULL) \
-            != TCL_OK)                                                     \
-            return TCL_ERROR;                                              \
-    } while (0)
-
-#define ADDINTTYPE(type_, alias_)          \
-    do {                                \
-        enum CffiBaseType typeIndex;    \
-        type_ val = (type_)-1;          \
-        if (val < 0)                    \
-            SIGNEDTYPEINDEX(type_);     \
-        else                            \
-            UNSIGNEDTYPEINDEX(type_);   \
-        ADDTYPEINDEX(alias_, typeIndex); \
+#define ADDINTTYPE(type_, alias_)                \
+    do {                                         \
+        enum CffiBaseType typeIndex;             \
+        MAPINTTYPE(type_, typeIndex);            \
+        ADDTYPEINDEX(alias_, typeIndex);         \
     } while (0)
 
 #define NS "::cffi::c::"
@@ -408,11 +377,7 @@ CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP, Tcl_Obj *objP)
     s = Tcl_GetString(objP);
 
     if (!strcmp(s, "C")) {
-        {
-            enum CffiBaseType typeIndex;
-            UNSIGNEDTYPEINDEX(_Bool);
-            ADDTYPEINDEX(NS "_Bool", typeIndex);
-        }
+        ADDINTTYPE(_Bool, NS "_Bool");
         CffiAliasAddStr(ipCtxP, NS "bool", NS "_Bool", NULL);
         ADDINTTYPE(size_t, NS "size_t");
         ADDINTTYPE(ptrdiff_t, NS "ptrdiff_t");
@@ -508,6 +473,128 @@ CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP, Tcl_Obj *objP)
     return TCL_OK;
 }
 
+
+
+#ifdef _WIN32
+#define stat __stat64
+#endif
+typedef struct {
+    const char *name; /* Field name as written in POSIX */
+    size_t offset;    /* Byte offset from start of the struct */
+    size_t size;      /* sizeof the field */
+    enum CffiBaseType baseType;
+} FieldInfo;
+
+static int
+FieldOffsetCmp(const void *a, const void *b)
+{
+    const FieldInfo *fiaP = (const FieldInfo *)a;
+    const FieldInfo *fibP = (const FieldInfo *)b;
+
+    if (fiaP->offset != fibP->offset)
+        return fiaP->offset < fibP->offset ? -1 : 1;
+
+    /* Equality impossible without aliasing. Leave it to caller to detect
+     */
+    return strcmp(fiaP->name, fibP->name);
+}
+/* Function: CffiAddUnixStructs
+ * Creates Unix-specific definitions for types like stat
+ *
+ * Parameters:
+ * ipCtxP - interpreter context
+ *
+ * Returns:
+ * A Tcl return code.
+ */
+static int
+CffiAddUnixStructs(CffiInterpCtx *ipCtxP)
+{
+#define FIELD_SIZE(structType_, fieldName_) \
+    sizeof(((structType_ *)0)->fieldName_)
+#define FIELD_DEF(structType_, fieldName_)                           \
+    {                                                                \
+        #fieldName_, offsetof(structType_, fieldName_),              \
+            FIELD_SIZE(structType_, fieldName_),                     \
+            CFFI_BASETYPE_FROM_CVALUE(((structType_ *)0)->fieldName_) \
+    }
+
+    static FieldInfo statFields[] = {
+        FIELD_DEF(struct stat, st_dev),
+        FIELD_DEF(struct stat, st_ino),
+        FIELD_DEF(struct stat, st_mode),
+        FIELD_DEF(struct stat, st_nlink),
+        FIELD_DEF(struct stat, st_uid),
+        FIELD_DEF(struct stat, st_gid),
+        FIELD_DEF(struct stat, st_rdev),
+        FIELD_DEF(struct stat, st_size),
+#ifdef WIN32
+        FIELD_DEF(struct stat, st_atime),
+        FIELD_DEF(struct stat, st_mtime),
+        FIELD_DEF(struct stat, st_ctime),
+#else
+        FIELD_DEF(struct stat, st_atim.tv_sec),
+        FIELD_DEF(struct stat, st_atim.tv_nsec),
+        FIELD_DEF(struct stat, st_mtim.tv_sec),
+        FIELD_DEF(struct stat, st_mtim.tv_nsec),
+        FIELD_DEF(struct stat, st_ctim.tv_sec),
+        FIELD_DEF(struct stat, st_ctim.tv_nsec),
+        FIELD_DEF(struct stat, st_blksize),
+        FIELD_DEF(struct stat, st_blocks),
+#endif
+    };
+
+    size_t nFields = sizeof(statFields) / sizeof(statFields[0]);
+    FieldInfo *sortedFieldsP =
+        Tclh_LifoPushFrame(&ipCtxP->memlifo, sizeof(statFields));
+    memmove(sortedFieldsP, statFields, sizeof(statFields));
+    //qsort(sortedFieldsP, sizeof(sortedFieldsP[0]), nFields, FieldOffsetCmp);
+
+    Tcl_Obj *cmdNameObj = Tcl_NewStringObj(CFFI_NAMESPACE "::posix::stat", -1);
+    Tcl_IncrRefCount(cmdNameObj);
+    Tcl_Obj *defObj = Tcl_NewListObj(0, NULL);
+    Tcl_IncrRefCount(defObj);
+    CffiStruct *structP;
+    CffiBaseType baseType;
+
+    Tcl_ListObjAppendElement(
+        NULL, defObj, Tcl_NewStringObj(sortedFieldsP[0].name, -1));
+    baseType = sortedFieldsP[0].baseType;
+    Tcl_ListObjAppendElement(
+        NULL, defObj, Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1));
+    size_t sizeSoFar = sortedFieldsP[0].size;
+    for (size_t i = 1, offset = 0; i < nFields; ++i) {
+	/* Add padding after previous field if needed */
+
+        Tcl_ListObjAppendElement(
+            NULL, defObj, Tcl_NewStringObj(sortedFieldsP[i].name, -1));
+        baseType = sortedFieldsP[i].baseType;
+        Tcl_ListObjAppendElement(
+            NULL, defObj, Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1));
+    }
+    int code;
+    code = CffiStructParse(
+        ipCtxP, cmdNameObj, defObj, NULL, CFFI_K_TYPE_STRUCT, 0, &structP);
+    if (code == TCL_OK) {
+        Tcl_Obj *resultObj = Tcl_NewListObj(0, NULL);
+        Tcl_ListObjAppendElement(NULL, resultObj, cmdNameObj);
+        Tcl_ListObjAppendElement(NULL, resultObj, defObj);
+        Tcl_SetObjResult(ipCtxP->interp, resultObj);
+    }
+    Tcl_DecrRefCount(defObj);
+    Tcl_DecrRefCount(cmdNameObj);
+    Tclh_LifoPopFrame(&ipCtxP->memlifo);
+    return code;
+}
+static CffiResult
+CffiAliasXxxCmd(CffiInterpCtx *ipCtxP,
+                    Tcl_Interp *ip,
+                    int objc,
+                    Tcl_Obj *const objv[])
+{
+    return CffiAddUnixStructs(ipCtxP);
+}
+
 /* Called on interp deletion */
 void
 CffiAliasesCleanup(CffiInterpCtx *ipCtxP)
@@ -531,6 +618,7 @@ CffiAliasObjCmd(ClientData cdata,
         {"delete", 1, 1, "PATTERN", CffiAliasDeleteCmd},
         {"list", 0, 1, "?PATTERN?", CffiAliasListCmd},
         {"load", 1, 1, "ALIASSET", CffiAliasLoadCmd},
+        {"xxx", 0, 0, "", CffiAliasXxxCmd},
         {NULL}
     };
 

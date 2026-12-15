@@ -30,6 +30,8 @@ PROJECT = cffi
 
 !include "rules-ext.vc"
 
+pkgcflags=$(pkgcflags) /std:c11
+
 !if [nmakehlp -f $(OPTS) "dyncall"]
 !message *** Using dyncall.
 USE_DYNCALL = 1
