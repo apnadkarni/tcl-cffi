@@ -189,6 +189,15 @@ AS_CASE([$with_libffi,$with_dyncall],
 
 AS_VAR_IF([with_libffi], [yes], [AC_MSG_RESULT([libffi])], [AC_MSG_RESULT([dyncall])])
 
+# Warn user if tclh submodule is not present.
+AC_MSG_CHECKING([for the tclh submodule])
+AS_IF([test -f "$srcdir/tclh/include/tclhBase.h"],
+      [AC_MSG_RESULT([yes])],
+      [AC_MSG_RESULT([no])
+       AC_MSG_ERROR([git submodule 'tclh' is missing. Run:
+                     git submodule update --init --recursive
+                     in the source directory, then run configure again.])])
+
 #--------------------------------------------------------------------
 # Check whether --enable-threads or --disable-threads was given.
 # This auto-enables if Tcl was compiled threaded.

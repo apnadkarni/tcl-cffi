@@ -5720,6 +5720,21 @@ else $as_nop
 printf "%s\n" "dyncall" >&6; }
 fi
 
+# Warn user if tclh submodule is not present.
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for the tclh submodule" >&5
+printf %s "checking for the tclh submodule... " >&6; }
+if test -f "$srcdir/tclh/include/tclhBase.h"
+then :
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+else $as_nop
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+       as_fn_error $? "git submodule 'tclh' is missing. Run:
+                     git submodule update --init --recursive
+                     in the source directory, then run configure again." "$LINENO" 5
+fi
+
 #--------------------------------------------------------------------
 # Check whether --enable-threads or --disable-threads was given.
 # This auto-enables if Tcl was compiled threaded.
