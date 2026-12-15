@@ -147,6 +147,14 @@ namespace eval ${::NS}::test {
         # Otherwise the cleanup fragment above would error out
         list [int_to_int 42] [rename int_to_int {}]
     } -result [list 42 {}]
+
+    test Wrapper-CRT-0 {Wrap C runtime} -body {
+        cffi::Wrapper create dll "C Runtime"
+        dll function atoi int {s string}
+        atoi "   +123  "
+    } -cleanup {
+        dll destroy
+    } -result 123
 }
 
 ::tcltest::cleanupTests

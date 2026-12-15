@@ -6,8 +6,9 @@
  */
 
 #ifndef _WIN32
-#define _GNU_SOURCE
+#ifdef HAVE_DLFCN_H
 #include <dlfcn.h>
+#endif
 #endif
 #include "tclCffiInt.h"
 
@@ -94,13 +95,19 @@ static CffiLoadHandle CffiGetCRTHandle(Tcl_Interp *ip, Tcl_Obj **crtPathObjP)
         pathObj = Tclh_ObjFromWinChars(NULL, path, dw);
     }
 
-#else
+#elif defined(HAVE_DLFCN_H) && defined(HAVE_DL_INFO_DLI_FNAME)
 
     Dl_info info;
     if (!dladdr((void *)&strtoul, &info) && info.dli_fname) {
         return NULL;
     }
     pathObj = Tcl_NewStringObj(info.dli_fname, -1);
+
+#else
+
+    Tcl_SetResult(ip,
+                  "C runtime library access not implemented on this platform.");
+    return NULL;
 
 #endif
 
