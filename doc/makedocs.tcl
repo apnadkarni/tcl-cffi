@@ -36,6 +36,7 @@ source cookbook.ruff
 source union.ruff
 source arena.ruff
 source interface.ruff
+source import.ruff
 source changes.ruff
 
 set title "Tcl CFFI package"

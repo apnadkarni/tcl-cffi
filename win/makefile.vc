@@ -81,6 +81,7 @@ PRJ_OBJS = \
 	$(TMP_DIR)\tclCffiCallback.obj \
 	$(TMP_DIR)\tclCffiEnum.obj \
 	$(TMP_DIR)\tclCffiFunction.obj \
+	$(TMP_DIR)\tclCffiImport.obj \
 	$(TMP_DIR)\tclCffiInterface.obj \
 	$(TMP_DIR)\tclCffiLoad.obj \
 	$(TMP_DIR)\tclCffiMemory.obj \

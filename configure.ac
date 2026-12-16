@@ -80,6 +80,7 @@ TEA_ADD_SOURCES([generic/tclCffi.c \
                      generic/tclCffiCallback.c \
                      generic/tclCffiEnum.c \
                      generic/tclCffiFunction.c \
+                     generic/tclCffiImport.c \
                      generic/tclCffiInterface.c \
                      generic/tclCffiLoad.c \
                      generic/tclCffiMemory.c \

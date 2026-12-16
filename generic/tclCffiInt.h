@@ -848,7 +848,7 @@ CffiResult CffiAliasAddStr(CffiInterpCtx *ipCtxP,
                            const char *nameStr,
                            const char *typedefStr,
                            Tcl_Obj **fqnObjP);
-int CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP, Tcl_Obj *objP);
+int CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP, const char *);
 void CffiAliasesCleanup(CffiInterpCtx *ipCtxP);
 
 CffiResult CffiPrototypeParse(CffiInterpCtx *ipCtxP,
@@ -1151,11 +1151,12 @@ Tcl_ObjCmdProc CffiAliasObjCmd;
 Tcl_ObjCmdProc CffiArenaObjCmd;
 Tcl_ObjCmdProc CffiDyncallSymbolsObjCmd;
 Tcl_ObjCmdProc CffiEnumObjCmd;
-Tcl_ObjCmdProc CffiRttiObjCmd;
+Tcl_ObjCmdProc CffiImportObjCmd;
 Tcl_ObjCmdProc CffiInterfaceObjCmd;
 Tcl_ObjCmdProc CffiMemoryObjCmd;
 Tcl_ObjCmdProc CffiPointerObjCmd;
 Tcl_ObjCmdProc CffiPrototypeObjCmd;
+Tcl_ObjCmdProc CffiRttiObjCmd;
 Tcl_ObjCmdProc CffiStructObjCmd;
 Tcl_ObjCmdProc CffiTypeObjCmd;
 Tcl_ObjCmdProc CffiUnionObjCmd;

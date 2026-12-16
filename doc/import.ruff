@@ -1,0 +1,38 @@
+# (c) 2026 Ashok P. Nadkarni
+# See LICENSE for license terms.
+
+namespace eval ${NS}::alias {
+    proc import {definition_set} {
+        # Loads the named set of CFFI definitions
+        #  definition_set - identifies the set of CFFI definitions to load
+        #
+        # The definitions are loaded into the `::cffi::c` scope. Since this scope
+        # is also searched when looking up aliases, the aliases defined by
+        # this command is available in all namespace without explicit
+        # qualification.
+        #
+        # The possible values of $definition_set are `C`, `win32` (Windows only),
+        # or `posix` (platform dependent).
+        #
+        # The `C` definition set includes aliases `_Bool`, `bool`,
+        # `int8_t` `uint8_t` `int16_t` `uint16_t` `int32_t`
+        #   `uint32_t` `int64_t` `uint64_t` `size_t` `ptrdiff_t` `ssize_t`
+        #
+        # The `win32` definition set includes aliases `BOOL` `BOOLEAN` `BYTE`
+        # `CHAR` `DWORD` `DWORDLONG` `DWORD_PTR` `HALF_PTR` `HANDLE` `INT`
+        # `INT_PTR` `LONG` `LONGLONG` `LONG_PTR` `LPARAM` `LPVOID`
+        # `LRESULT` `SHORT` `SIZE_T` `SSIZE_T` `UCHAR` `UINT`
+        # `UINT_PTR` `ULONG` `ULONGLONG` `ULONG_PTR` `USHORT` `WORD` `WPARAM`
+        #
+        # The `posix` definition set is platform dependent. In POSIX compliant
+        # environments, it includes aliases `blkcnt_t` `blksize_t` `clock_t`
+        # `dev_t` `fsblkcnt_t` `fsfilcnt_t` `gid_t` `id_t` `ino_t` `key_t`
+        # `mode_t` `nlink_t` `off_t` `pid_t` `size_t` `ssize_t` `suseconds_t`
+        # `time_t` `uid_t`. On Windows, it only includes `dev_t` `ino_t` `off_t`
+        # `time_t`.
+        #
+    }
+    namespace export *
+    namespace ensemble create
+}
+

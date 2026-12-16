@@ -662,7 +662,9 @@ set start_page {
     }
     ```
 
-    As a further convenience, the [::cffi::alias load] command defines commonly
+    ### Importing types
+
+    As a convenience, the [::cffi::import] command defines commonly
     useful typedefs including cross-platform ones such as `size_t` as well
     as platform-specific ones such as `HANDLE`, `DWORD` etc. on Windows.
 
