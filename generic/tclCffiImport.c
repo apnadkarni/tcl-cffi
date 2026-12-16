@@ -10,6 +10,127 @@
 #include <stdbool.h>
 #include <sys/stat.h>
 
+/* Define a type alias. Assumes ipCtxP variable in caller context */
+#define ADDTYPEALIAS(type_, alias_)                                  \
+    do {                                                             \
+        CffiBaseType baseType_ = CFFI_BASETYPE_FROM_CTYPE(type_);    \
+        if (CffiAliasAddStr(                                         \
+                ipCtxP, alias_, CFFI_BASETYPE_NAME(baseType_), NULL) \
+            != TCL_OK)                                               \
+            return TCL_ERROR;                                        \
+    } while (0)
+
+#define NS "::cffi::c::"
+
+static int
+CffiAddCAliases(CffiInterpCtx *ipCtxP)
+{
+    ADDTYPEALIAS(_Bool, NS "_Bool");
+    CffiAliasAddStr(ipCtxP, NS "bool", NS "_Bool", NULL);
+    ADDTYPEALIAS(size_t, NS "size_t");
+    ADDTYPEALIAS(ptrdiff_t, NS "ptrdiff_t");
+#ifdef _WIN32
+    if (sizeof(SSIZE_T) == sizeof(int)) {
+        CffiAliasAddStr(ipCtxP, NS "ssize_t", "int", NULL);
+    }
+    else if (sizeof(SSIZE_T) == sizeof(long)) {
+        CffiAliasAddStr(ipCtxP, NS "ssize_t", "long", NULL);
+    }
+    else if (sizeof(SSIZE_T) == sizeof(long long)) {
+        CffiAliasAddStr(ipCtxP, NS "ssize_t", "longlong", NULL);
+    }
+#else
+    ADDTYPEALIAS(ssize_t, NS "ssize_t");
+#endif
+    ADDTYPEALIAS(int8_t, NS "int8_t");
+    ADDTYPEALIAS(uint8_t, NS "uint8_t");
+    ADDTYPEALIAS(int16_t, NS "int16_t");
+    ADDTYPEALIAS(uint16_t, NS "uint16_t");
+    ADDTYPEALIAS(int32_t, NS "int32_t");
+    ADDTYPEALIAS(uint32_t, NS "uint32_t");
+    ADDTYPEALIAS(int64_t, NS "int64_t");
+    ADDTYPEALIAS(uint64_t, NS "uint64_t");
+
+    return TCL_OK;
+}
+
+#ifdef _WIN32
+static int
+CffiAddWin32Aliases(CffiInterpCtx *ipCtxP)
+{
+    ADDTYPEALIAS(BOOL, NS "BOOL");
+    ADDTYPEALIAS(BOOLEAN, NS "BOOLEAN");
+    ADDTYPEALIAS(CHAR, NS "CHAR");
+    ADDTYPEALIAS(BYTE, NS "BYTE");
+    ADDTYPEALIAS(WORD, NS "WORD");
+    ADDTYPEALIAS(DWORD, NS "DWORD");
+    ADDTYPEALIAS(DWORD_PTR, NS "DWORD_PTR");
+    ADDTYPEALIAS(DWORDLONG, NS "DWORDLONG");
+    ADDTYPEALIAS(HALF_PTR, NS "HALF_PTR");
+    ADDTYPEALIAS(INT, NS "INT");
+    ADDTYPEALIAS(INT_PTR, NS "INT_PTR");
+    ADDTYPEALIAS(LONG, NS "LONG");
+    ADDTYPEALIAS(LONGLONG, NS "LONGLONG");
+    ADDTYPEALIAS(LONG_PTR, NS "LONG_PTR");
+    ADDTYPEALIAS(LPARAM, NS "LPARAM");
+    ADDTYPEALIAS(LRESULT, NS "LRESULT");
+    ADDTYPEALIAS(SHORT, NS "SHORT");
+    ADDTYPEALIAS(SIZE_T, NS "SIZE_T");
+    ADDTYPEALIAS(SSIZE_T, NS "SSIZE_T");
+    ADDTYPEALIAS(UCHAR, NS "UCHAR");
+    ADDTYPEALIAS(UINT, NS "UINT");
+    ADDTYPEALIAS(UINT_PTR, NS "UINT_PTR");
+    ADDTYPEALIAS(ULONG, NS "ULONG");
+    ADDTYPEALIAS(ULONGLONG, NS "ULONGLONG");
+    ADDTYPEALIAS(ULONG_PTR, NS "ULONG_PTR");
+    ADDTYPEALIAS(USHORT, NS "USHORT");
+    ADDTYPEALIAS(WPARAM, NS "WPARAM");
+
+    if (CffiAliasAddStr(ipCtxP, NS "LPVOID", "pointer unsafe lasterror", NULL)
+        != TCL_OK)
+        return TCL_ERROR;
+    if (CffiAliasAddStr(
+            ipCtxP, NS "HANDLE", "pointer." NS "HANDLE lasterror", NULL)
+        != TCL_OK)
+        return TCL_ERROR;
+
+    return TCL_OK;
+}
+#endif
+
+static int
+CffiAddPosixAliases(CffiInterpCtx *ipCtxP)
+{
+    /* sys/types.h */
+    ADDTYPEALIAS(dev_t, NS "dev_t");
+    ADDTYPEALIAS(ino_t, NS "ino_t");
+    ADDTYPEALIAS(time_t, NS "time_t");
+    ADDTYPEALIAS(off_t, NS "off_t");
+#ifndef _WIN32
+    ADDTYPEALIAS(blkcnt_t, NS "blkcnt_t");
+    ADDTYPEALIAS(blksize_t, NS "blksize_t");
+    ADDTYPEALIAS(clock_t, NS "clock_t");
+#ifdef NOTYET
+    /* MacOS Catalina does not define this. Should we keep it in? */
+    ADDTYPEALIAS(clockid_t, NS "clockid_t");
+#endif
+    ADDTYPEALIAS(fsblkcnt_t, NS "fsblkcnt_t");
+    ADDTYPEALIAS(fsfilcnt_t, NS "fsfilcnt_t");
+    ADDTYPEALIAS(gid_t, NS "gid_t");
+    ADDTYPEALIAS(id_t, NS "id_t");
+    ADDTYPEALIAS(key_t, NS "key_t");
+    ADDTYPEALIAS(mode_t, NS "mode_t");
+    ADDTYPEALIAS(nlink_t, NS "nlink_t");
+    ADDTYPEALIAS(pid_t, NS "pid_t");
+    ADDTYPEALIAS(size_t, NS "size_t");
+    ADDTYPEALIAS(ssize_t, NS "ssize_t");
+    ADDTYPEALIAS(suseconds_t, NS "suseconds_t");
+    ADDTYPEALIAS(uid_t, NS "uid_t");
+#endif
+
+    return TCL_OK;
+}
+
 /* Function: CffiAddBuiltinAliases
  * Adds predefined type definitions.
  *
@@ -19,126 +140,18 @@
 int
 CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP,  const char *platform)
 {
-
-#define ADDTYPEINDEX(alias_, existingIndex_)                              \
-    do {                                                                  \
-        if (CffiAliasAddStr(                                              \
-                ipCtxP, alias_, CFFI_BASETYPE_NAME(existingIndex_), NULL) \
-            != TCL_OK)                                                    \
-            return TCL_ERROR;                                             \
-    } while (0)
-
-#define MAPINTTYPE(type_, typeIndex_)                \
-    do {                                             \
-        type_ val = 0;                               \
-        (void)val;                                   \
-        typeIndex_ = CFFI_BASETYPE_FROM_CVALUE(val); \
-    } while (0)
-
-#define ADDINTTYPE(type_, alias_)                \
-    do {                                         \
-        enum CffiBaseType typeIndex;             \
-        MAPINTTYPE(type_, typeIndex);            \
-        ADDTYPEINDEX(alias_, typeIndex);         \
-    } while (0)
-
-#define NS "::cffi::c::"
-
-    if (!strcmp(platform, "C")) {
-        ADDINTTYPE(_Bool, NS "_Bool");
-        CffiAliasAddStr(ipCtxP, NS "bool", NS "_Bool", NULL);
-        ADDINTTYPE(size_t, NS "size_t");
-        ADDINTTYPE(ptrdiff_t, NS "ptrdiff_t");
+    if (!strcmp(platform, "C"))
+        return CffiAddCAliases(ipCtxP);
 #ifdef _WIN32
-        if (sizeof(SSIZE_T) == sizeof(int)) {
-            CffiAliasAddStr(ipCtxP, NS "ssize_t", "int", NULL);
-        } else if (sizeof(SSIZE_T) == sizeof(long)) {
-            CffiAliasAddStr(ipCtxP, NS "ssize_t", "long", NULL);
-        } else if (sizeof(SSIZE_T) == sizeof(long long)) {
-            CffiAliasAddStr(ipCtxP, NS "ssize_t", "longlong", NULL);
-        }
-#else
-        ADDINTTYPE(ssize_t, NS "ssize_t");
+    else if (!strcmp(platform, "win32"))
+        return CffiAddWin32Aliases(ipCtxP);
 #endif
-        ADDINTTYPE(int8_t, NS "int8_t");
-        ADDINTTYPE(uint8_t, NS "uint8_t");
-        ADDINTTYPE(int16_t, NS "int16_t");
-        ADDINTTYPE(uint16_t, NS "uint16_t");
-        ADDINTTYPE(int32_t, NS "int32_t");
-        ADDINTTYPE(uint32_t, NS "uint32_t");
-        ADDINTTYPE(int64_t, NS "int64_t");
-        ADDINTTYPE(uint64_t, NS "uint64_t");
-    }
-#ifdef _WIN32
-    else if (!strcmp(platform, "win32")) {
-        ADDINTTYPE(BOOL, NS "BOOL");
-        ADDINTTYPE(BOOLEAN, NS "BOOLEAN");
-        ADDINTTYPE(CHAR, NS "CHAR");
-        ADDINTTYPE(BYTE, NS "BYTE");
-        ADDINTTYPE(WORD, NS "WORD");
-        ADDINTTYPE(DWORD, NS "DWORD");
-        ADDINTTYPE(DWORD_PTR, NS "DWORD_PTR");
-        ADDINTTYPE(DWORDLONG, NS "DWORDLONG");
-        ADDINTTYPE(HALF_PTR, NS "HALF_PTR");
-        ADDINTTYPE(INT, NS "INT");
-        ADDINTTYPE(INT_PTR, NS "INT_PTR");
-        ADDINTTYPE(LONG, NS "LONG");
-        ADDINTTYPE(LONGLONG, NS "LONGLONG");
-        ADDINTTYPE(LONG_PTR, NS "LONG_PTR");
-        ADDINTTYPE(LPARAM, NS "LPARAM");
-        ADDINTTYPE(LRESULT, NS "LRESULT");
-        ADDINTTYPE(SHORT, NS "SHORT");
-        ADDINTTYPE(SIZE_T, NS "SIZE_T");
-        ADDINTTYPE(SSIZE_T, NS "SSIZE_T");
-        ADDINTTYPE(UCHAR, NS "UCHAR");
-        ADDINTTYPE(UINT, NS "UINT");
-        ADDINTTYPE(UINT_PTR, NS "UINT_PTR");
-        ADDINTTYPE(ULONG, NS "ULONG");
-        ADDINTTYPE(ULONGLONG, NS "ULONGLONG");
-        ADDINTTYPE(ULONG_PTR, NS "ULONG_PTR");
-        ADDINTTYPE(USHORT, NS "USHORT");
-        ADDINTTYPE(WPARAM, NS "WPARAM");
-
-        if (CffiAliasAddStr(ipCtxP, NS "LPVOID", "pointer unsafe lasterror", NULL) != TCL_OK)
-            return TCL_ERROR;
-        if (CffiAliasAddStr(ipCtxP, NS "HANDLE", "pointer." NS "HANDLE lasterror", NULL) != TCL_OK)
-            return TCL_ERROR;
-    }
-#endif
-    else if (!strcmp(platform, "posix")) {
-        /* sys/types.h */
-        ADDINTTYPE(dev_t, NS "dev_t");
-        ADDINTTYPE(ino_t, NS "ino_t");
-        ADDINTTYPE(time_t, NS "time_t");
-        ADDINTTYPE(off_t, NS "off_t");
-#ifndef _WIN32
-        ADDINTTYPE(blkcnt_t, NS "blkcnt_t");
-        ADDINTTYPE(blksize_t, NS "blksize_t");
-        ADDINTTYPE(clock_t, NS "clock_t");
-#ifdef NOTYET
-        /* MacOS Catalina does not define this. Should we keep it in? */
-        ADDINTTYPE(clockid_t, NS "clockid_t");
-#endif
-        ADDINTTYPE(fsblkcnt_t, NS "fsblkcnt_t");
-        ADDINTTYPE(fsfilcnt_t, NS "fsfilcnt_t");
-        ADDINTTYPE(gid_t, NS "gid_t");
-        ADDINTTYPE(id_t, NS "id_t");
-        ADDINTTYPE(key_t, NS "key_t");
-        ADDINTTYPE(mode_t, NS "mode_t");
-        ADDINTTYPE(nlink_t, NS "nlink_t");
-        ADDINTTYPE(pid_t, NS "pid_t");
-        ADDINTTYPE(size_t, NS "size_t");
-        ADDINTTYPE(ssize_t, NS "ssize_t");
-        ADDINTTYPE(suseconds_t, NS "suseconds_t");
-        ADDINTTYPE(uid_t, NS "uid_t");
-#endif
-    }
+    else if (!strcmp(platform, "posix"))
+        return CffiAddPosixAliases(ipCtxP);
     else {
         return Tclh_ErrorInvalidValueStr(
             ipCtxP->interp, platform, "Unknown predefined alias set.");
     }
-
-    return TCL_OK;
 }
 
 #ifdef _WIN32
@@ -285,17 +298,19 @@ CffiAliasXxxCmd(CffiInterpCtx *ipCtxP,
 
 static int CffiImportPosixCmd(CffiInterpCtx *ipCtxP)
 {
-    return CffiAddBuiltinAliases(ipCtxP, "posix");
+    return CffiAddPosixAliases(ipCtxP);
 }
 
+#ifdef _WIN32
 static int CffiImportWin32Cmd(CffiInterpCtx *ipCtxP)
 {
-    return CffiAddBuiltinAliases(ipCtxP, "win32");
+    return CffiAddWin32Aliases(ipCtxP);
 }
+#endif
 
 static int CffiImportCCmd(CffiInterpCtx *ipCtxP)
 {
-    return CffiAddBuiltinAliases(ipCtxP, "C");
+    return CffiAddCAliases(ipCtxP);
 }
 
 CffiResult
@@ -308,10 +323,11 @@ CffiImportObjCmd(ClientData cdata,
     int cmdIndex;
     static const Tclh_SubCommand subCommands[] = {
         {"posix", 0, 0, "", CffiImportPosixCmd},
+#ifdef _WIN32
         {"win32", 0, 0, "", CffiImportWin32Cmd},
+#endif
         {"C", 0, 0, "", CffiImportCCmd},
-        {NULL}
-    };
+        {NULL}};
 
     CHECK(Tclh_SubCommandLookup(ip, subCommands, objc, objv, &cmdIndex));
     return subCommands[cmdIndex].cmdFn(ipCtxP);

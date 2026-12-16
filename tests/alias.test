@@ -1,7 +1,7 @@
 # (c) 2021 Ashok P. Nadkarni
 # See LICENSE for license terms.
 #
-# Tests for the cffi::type command
+# Tests for the cffi::alias command
 
 source [file join [file dirname [info script]] common.tcl]
 

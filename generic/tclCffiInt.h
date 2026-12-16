@@ -174,6 +174,9 @@ CFFI_INLINE int CffiTypeIsInteger(CffiBaseType type) {
         float: CFFI_K_TYPE_FLOAT,                  \
         double: CFFI_K_TYPE_DOUBLE)
 
+#define CFFI_BASETYPE_FROM_CTYPE(type_)          \
+	CFFI_BASETYPE_FROM_CVALUE((type_) 0)
+
 /*
  * Context types when parsing type definitions.
  */
