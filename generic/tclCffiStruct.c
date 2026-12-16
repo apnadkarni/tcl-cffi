@@ -2807,6 +2807,39 @@ notfound:
     return TCL_ERROR;
 }
 
+/* Function: CffiCmdFromStructOrUnion
+ * Creates a Tcl command corresponding to a struct definition.
+ *
+ * Parameters:
+ * ipCtxP - interpreter context
+ * structP - parsed structure definition
+ * baseType - CFFI_K_TYPE_UNION or CFFI_K_TYPE_STRUCT
+ * cmdNameObj - name of command to create
+ *
+ * Returns:
+ * A Tcl return code.
+ */
+int
+CffiCmdFromStructOrUnion(CffiInterpCtx *ipCtxP,
+                         CffiStruct *structP,
+                         CffiBaseType baseType,
+                         Tcl_Obj *cmdNameObj)
+{
+    CffiStructCmdCtx *structCtxP = ckalloc(sizeof(*structCtxP));
+    structCtxP->ipCtxP = ipCtxP;
+    CffiStructRef(structP);
+    structCtxP->structP = structP;
+
+    Tcl_Command cmdToken = Tcl_CreateObjCommand(
+        ipCtxP->interp,
+        Tcl_GetString(cmdNameObj),
+        baseType == CFFI_K_TYPE_STRUCT ? CffiStructInstanceCmd
+                                       : CffiUnionInstanceCmd,
+        structCtxP,
+        CffiStructOrUnionInstanceDeleter);
+    return cmdToken == NULL ? TCL_ERROR : TCL_OK;
+}
+
 static CffiResult
 CffiStructOrUnionObjCmd(ClientData cdata,
                         Tcl_Interp *ip,
@@ -2817,7 +2850,6 @@ CffiStructOrUnionObjCmd(ClientData cdata,
 {
     CffiInterpCtx *ipCtxP = (CffiInterpCtx *)cdata;
     CffiStruct *structP = NULL;
-    CffiStructCmdCtx *structCtxP;
     static const Tclh_SubCommand structCommands[] = {
         {"new", 1, 4, "STRUCTDEF ?-clear? ?-document DOCSTRING? ?-pack N?", NULL},
         {"create", 2, 5, "OBJNAME STRUCTDEF ?-clear? ?-document DOCSTRING? ?-pack N?", NULL},
@@ -2915,18 +2947,7 @@ CffiStructOrUnionObjCmd(ClientData cdata,
     if (ret == TCL_OK) {
         if (clear)
             structP->flags |= CFFI_F_STRUCT_CLEAR;
-        structCtxP          = ckalloc(sizeof(*structCtxP));
-        structCtxP->ipCtxP  = ipCtxP;
-        CffiStructRef(structP);
-        structCtxP->structP = structP;
-
-        Tcl_CreateObjCommand(ip,
-                             Tcl_GetString(cmdNameObj),
-                             baseType == CFFI_K_TYPE_STRUCT
-                                 ? CffiStructInstanceCmd
-                                 : CffiUnionInstanceCmd,
-                             structCtxP,
-                             CffiStructOrUnionInstanceDeleter);
+        ret = CffiCmdFromStructOrUnion(ipCtxP, structP, baseType, cmdNameObj);
         Tcl_SetObjResult(ip, cmdNameObj);
     }
     Tcl_DecrRefCount(cmdNameObj);

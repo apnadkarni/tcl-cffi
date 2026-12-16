@@ -769,6 +769,10 @@ CffiResult CffiStructParse(CffiInterpCtx *ipCtxP,
                            CffiBaseType baseType,
                            int pack,
                            CffiStruct **structPP);
+int CffiCmdFromStructOrUnion(CffiInterpCtx *ipCtxP,
+                             CffiStruct *structP,
+                             CffiBaseType baseType,
+                             Tcl_Obj *cmdNameObj);
 
 CffiResult CffiNativeScalarFromObj(CffiInterpCtx *ipCtxP,
                                    const CffiTypeAndAttrs *typeAttrsP,

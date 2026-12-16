@@ -498,6 +498,21 @@ FieldOffsetCmp(const void *a, const void *b)
      */
     return strcmp(fiaP->name, fibP->name);
 }
+
+static size_t
+AddPadFields(Tcl_Obj *defObj, size_t currentSize, size_t fieldOffset)
+{
+    CFFI_ASSERT(currentSize <= fieldOffset);
+    size_t padLen = (fieldOffset - currentSize);
+    if (padLen > 0) {
+        Tcl_ListObjAppendElement(
+            NULL, defObj, Tcl_ObjPrintf("pad%u", (unsigned int)currentSize));
+        Tcl_ListObjAppendElement(
+            NULL, defObj, Tcl_ObjPrintf("uchar[%u]", (unsigned int)padLen));
+    }
+    return padLen;
+}
+
 /* Function: CffiAddUnixStructs
  * Creates Unix-specific definitions for types like stat
  *
@@ -548,9 +563,9 @@ CffiAddUnixStructs(CffiInterpCtx *ipCtxP)
     FieldInfo *sortedFieldsP =
         Tclh_LifoPushFrame(&ipCtxP->memlifo, sizeof(statFields));
     memmove(sortedFieldsP, statFields, sizeof(statFields));
-    //qsort(sortedFieldsP, sizeof(sortedFieldsP[0]), nFields, FieldOffsetCmp);
+    qsort(sortedFieldsP, nFields, sizeof(sortedFieldsP[0]), FieldOffsetCmp);
 
-    Tcl_Obj *cmdNameObj = Tcl_NewStringObj(CFFI_NAMESPACE "::posix::stat", -1);
+    Tcl_Obj *cmdNameObj = Tcl_NewStringObj(CFFI_NAMESPACE "::c::stat", -1);
     Tcl_IncrRefCount(cmdNameObj);
     Tcl_Obj *defObj = Tcl_NewListObj(0, NULL);
     Tcl_IncrRefCount(defObj);
@@ -563,28 +578,35 @@ CffiAddUnixStructs(CffiInterpCtx *ipCtxP)
     Tcl_ListObjAppendElement(
         NULL, defObj, Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1));
     size_t sizeSoFar = sortedFieldsP[0].size;
-    for (size_t i = 1, offset = 0; i < nFields; ++i) {
+    for (size_t i = 1; i < nFields; ++i) {
 	/* Add padding after previous field if needed */
-
+        CFFI_ASSERT(sortedFieldsP[i].offset >= sizeSoFar);
+        sizeSoFar += AddPadFields(defObj, sizeSoFar, sortedFieldsP[i].offset);
+        sizeSoFar += sortedFieldsP[i].size;
         Tcl_ListObjAppendElement(
             NULL, defObj, Tcl_NewStringObj(sortedFieldsP[i].name, -1));
         baseType = sortedFieldsP[i].baseType;
         Tcl_ListObjAppendElement(
             NULL, defObj, Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1));
     }
-    int code;
-    code = CffiStructParse(
+
+    /* Trailing pad */
+    CFFI_ASSERT(sizeSoFar <= sizeof(struct stat));
+    sizeSoFar += AddPadFields(defObj, sizeSoFar, sizeof(struct stat));
+
+    int ret = CffiStructParse(
         ipCtxP, cmdNameObj, defObj, NULL, CFFI_K_TYPE_STRUCT, 0, &structP);
-    if (code == TCL_OK) {
-        Tcl_Obj *resultObj = Tcl_NewListObj(0, NULL);
-        Tcl_ListObjAppendElement(NULL, resultObj, cmdNameObj);
-        Tcl_ListObjAppendElement(NULL, resultObj, defObj);
-        Tcl_SetObjResult(ipCtxP->interp, resultObj);
+    if (ret == TCL_OK) {
+        ret = CffiCmdFromStructOrUnion(
+            ipCtxP, structP, CFFI_K_TYPE_STRUCT, cmdNameObj);
+	if (ret != TCL_OK) {
+            CffiStructUnref(structP);
+        }
     }
     Tcl_DecrRefCount(defObj);
     Tcl_DecrRefCount(cmdNameObj);
     Tclh_LifoPopFrame(&ipCtxP->memlifo);
-    return code;
+    return ret;
 }
 static CffiResult
 CffiAliasXxxCmd(CffiInterpCtx *ipCtxP,
