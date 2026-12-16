@@ -172,7 +172,8 @@ CFFI_INLINE int CffiTypeIsInteger(CffiBaseType type) {
         signed long long: CFFI_K_TYPE_LONGLONG,    \
         unsigned long long: CFFI_K_TYPE_ULONGLONG, \
         float: CFFI_K_TYPE_FLOAT,                  \
-        double: CFFI_K_TYPE_DOUBLE)
+        double: CFFI_K_TYPE_DOUBLE,                \
+        default: CFFI_K_NUM_TYPES)
 
 #define CFFI_BASETYPE_FROM_CTYPE(type_)          \
 	CFFI_BASETYPE_FROM_CVALUE((type_) 0)

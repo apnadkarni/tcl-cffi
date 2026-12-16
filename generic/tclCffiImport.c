@@ -9,6 +9,9 @@
 #include <sys/types.h>
 #include <stdbool.h>
 #include <sys/stat.h>
+#ifndef _WIN32
+#include <dirent.h>
+#endif
 
 /* Define a type alias. Assumes ipCtxP variable in caller context */
 #define ADDTYPEALIAS(type_, alias_)                                  \
@@ -155,7 +158,9 @@ CffiAddBuiltinAliases(CffiInterpCtx *ipCtxP,  const char *platform)
 }
 
 #ifdef _WIN32
-#define stat __stat64
+typedef struct _stat64 StatBuf;
+#else
+typedef struct stat StatBuf;
 #endif
 typedef struct {
     const char *name; /* Field name as written in POSIX */
@@ -192,70 +197,56 @@ AddPadFields(Tcl_Obj *defObj, size_t currentSize, size_t fieldOffset)
     return padLen;
 }
 
-/* Function: CffiAddUnixStructs
- * Creates Unix-specific definitions for types like stat
+/* Function: CffiAddStructFromFields
+ * Creates a struct definition and corresponding command by computing
+ * field sizes and offsets at runtime.
  *
  * Parameters:
  * ipCtxP - interpreter context
+ * structSize - size of the struct
+ * fieldsP - pointer to array of field descriptors. Need not include
+ *   all fields. Padding will be added based on structure size.
+ * nFields - number of fields
+ * defaultTypeObj - type to use if the baseType is CFFI_K_NUM_TYPES
+ *   which indicates type could not be automatically deciphered.
+ *   May be NULL, in which case an error is raised if type cannot be
+ *   deciphered.
+ * cmdNameP - qualified command name
  *
  * Returns:
- * A Tcl return code.
+ * Tcl return code
  */
-static int
-CffiAddUnixStructs(CffiInterpCtx *ipCtxP)
+static CffiResult
+CffiAddStructFromFields(CffiInterpCtx *ipCtxP,
+                        size_t structSize,
+                        FieldInfo *fieldsP,
+                        size_t nFields,
+                        Tcl_Obj *defaultTypeObj,
+                        const char *cmdNameP)
 {
-#define FIELD_SIZE(structType_, fieldName_) \
-    sizeof(((structType_ *)0)->fieldName_)
-#define FIELD_DEF(structType_, fieldName_)                           \
-    {                                                                \
-        #fieldName_, offsetof(structType_, fieldName_),              \
-            FIELD_SIZE(structType_, fieldName_),                     \
-            CFFI_BASETYPE_FROM_CVALUE(((structType_ *)0)->fieldName_) \
-    }
+    size_t allocSize         = nFields * sizeof(*fieldsP);
+    FieldInfo *sortedFieldsP = Tclh_LifoPushFrame(&ipCtxP->memlifo, allocSize);
+    memmove(sortedFieldsP, fieldsP, allocSize);
+    qsort(sortedFieldsP, nFields, sizeof(*fieldsP), FieldOffsetCmp);
 
-    static FieldInfo statFields[] = {
-        FIELD_DEF(struct stat, st_dev),
-        FIELD_DEF(struct stat, st_ino),
-        FIELD_DEF(struct stat, st_mode),
-        FIELD_DEF(struct stat, st_nlink),
-        FIELD_DEF(struct stat, st_uid),
-        FIELD_DEF(struct stat, st_gid),
-        FIELD_DEF(struct stat, st_rdev),
-        FIELD_DEF(struct stat, st_size),
-#ifdef WIN32
-        FIELD_DEF(struct stat, st_atime),
-        FIELD_DEF(struct stat, st_mtime),
-        FIELD_DEF(struct stat, st_ctime),
-#else
-        FIELD_DEF(struct stat, st_atim.tv_sec),
-        FIELD_DEF(struct stat, st_atim.tv_nsec),
-        FIELD_DEF(struct stat, st_mtim.tv_sec),
-        FIELD_DEF(struct stat, st_mtim.tv_nsec),
-        FIELD_DEF(struct stat, st_ctim.tv_sec),
-        FIELD_DEF(struct stat, st_ctim.tv_nsec),
-        FIELD_DEF(struct stat, st_blksize),
-        FIELD_DEF(struct stat, st_blocks),
-#endif
-    };
-
-    size_t nFields = sizeof(statFields) / sizeof(statFields[0]);
-    FieldInfo *sortedFieldsP =
-        Tclh_LifoPushFrame(&ipCtxP->memlifo, sizeof(statFields));
-    memmove(sortedFieldsP, statFields, sizeof(statFields));
-    qsort(sortedFieldsP, nFields, sizeof(sortedFieldsP[0]), FieldOffsetCmp);
-
-    Tcl_Obj *cmdNameObj = Tcl_NewStringObj(CFFI_NAMESPACE "::c::stat", -1);
-    Tcl_IncrRefCount(cmdNameObj);
+    CffiBaseType baseType;
+    Tcl_Obj *typeObj;
     Tcl_Obj *defObj = Tcl_NewListObj(0, NULL);
     Tcl_IncrRefCount(defObj);
-    CffiStruct *structP;
-    CffiBaseType baseType;
 
     Tcl_ListObjAppendElement(
         NULL, defObj, Tcl_NewStringObj(sortedFieldsP[0].name, -1));
     baseType = sortedFieldsP[0].baseType;
-    Tcl_ListObjAppendElement(
-        NULL, defObj, Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1));
+    if (baseType == CFFI_K_NUM_TYPES) {
+        if (defaultTypeObj == NULL) {
+            return Tclh_ErrorWrongType(
+                ipCtxP->interp, NULL, "Type cannot be mapped");
+        }
+        typeObj = defaultTypeObj;
+    }
+    else
+        typeObj = Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1);
+    Tcl_ListObjAppendElement(NULL, defObj, typeObj);
     size_t sizeSoFar = sortedFieldsP[0].size;
     for (size_t i = 1; i < nFields; ++i) {
 	/* Add padding after previous field if needed */
@@ -265,14 +256,25 @@ CffiAddUnixStructs(CffiInterpCtx *ipCtxP)
         Tcl_ListObjAppendElement(
             NULL, defObj, Tcl_NewStringObj(sortedFieldsP[i].name, -1));
         baseType = sortedFieldsP[i].baseType;
-        Tcl_ListObjAppendElement(
-            NULL, defObj, Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1));
+        if (baseType == CFFI_K_NUM_TYPES) {
+            if (defaultTypeObj == NULL) {
+                return Tclh_ErrorWrongType(
+                    ipCtxP->interp, NULL, "Type cannot be mapped");
+            }
+            typeObj = defaultTypeObj;
+        }
+        else
+            typeObj = Tcl_NewStringObj(CFFI_BASETYPE_NAME(baseType), -1);
+        Tcl_ListObjAppendElement(NULL, defObj, typeObj);
     }
 
     /* Trailing pad */
-    CFFI_ASSERT(sizeSoFar <= sizeof(struct stat));
-    sizeSoFar += AddPadFields(defObj, sizeSoFar, sizeof(struct stat));
+    CFFI_ASSERT(sizeSoFar <= structSize);
+    sizeSoFar += AddPadFields(defObj, sizeSoFar, structSize);
 
+    CffiStruct *structP;
+    Tcl_Obj *cmdNameObj = Tcl_NewStringObj(cmdNameP, -1);
+    Tcl_IncrRefCount(cmdNameObj);
     int ret = CffiStructParse(
         ipCtxP, cmdNameObj, defObj, NULL, CFFI_K_TYPE_STRUCT, 0, &structP);
     if (ret == TCL_OK) {
@@ -286,29 +288,108 @@ CffiAddUnixStructs(CffiInterpCtx *ipCtxP)
     Tcl_DecrRefCount(cmdNameObj);
     Tclh_LifoPopFrame(&ipCtxP->memlifo);
     return ret;
-}
-static CffiResult
-CffiAliasXxxCmd(CffiInterpCtx *ipCtxP,
-                    Tcl_Interp *ip,
-                    int objc,
-                    Tcl_Obj *const objv[])
-{
-    return CffiAddUnixStructs(ipCtxP);
+
 }
 
-static int CffiImportPosixCmd(CffiInterpCtx *ipCtxP)
+/* Function: CffiAddCommonStructs
+ * Creates Unix-specific definitions for types like stat
+ *
+ * Parameters:
+ * ipCtxP - interpreter context
+ *
+ * Returns:
+ * A Tcl return code.
+ */
+static int
+CffiAddCommonStructs(CffiInterpCtx *ipCtxP)
 {
-    return CffiAddPosixAliases(ipCtxP);
+#define FIELD_SIZE(structType_, fieldName_) \
+    sizeof(((structType_ *)0)->fieldName_)
+#define FIELD_DEF(structType_, fieldName_)                           \
+    {                                                                \
+        #fieldName_, offsetof(structType_, fieldName_),              \
+            FIELD_SIZE(structType_, fieldName_),                     \
+            CFFI_BASETYPE_FROM_CVALUE(((structType_ *)0)->fieldName_) \
+    }
+#define STAT_FIELD(fieldName_) FIELD_DEF(StatBuf, fieldName_)
+    static FieldInfo statFields[] = {
+        STAT_FIELD(st_dev), STAT_FIELD(st_ino), STAT_FIELD(st_mode),
+        STAT_FIELD(st_nlink), STAT_FIELD(st_uid), STAT_FIELD(st_gid),
+        STAT_FIELD(st_rdev), STAT_FIELD(st_size),
+#ifdef _WIN32
+        STAT_FIELD(st_atime), STAT_FIELD(st_mtime), STAT_FIELD(st_ctime),
+#elif defined(__APPLE__)
+        STAT_FIELD(st_atimespec.tv_sec), STAT_FIELD(st_atimespec.tv_nsec),
+        STAT_FIELD(st_mtimespec.tv_sec), STAT_FIELD(st_mtimespec.tv_nsec),
+        STAT_FIELD(st_ctimespec.tv_sec), STAT_FIELD(st_ctimespec.tv_nsec),
+        STAT_FIELD(st_blksize), STAT_FIELD(st_blocks),
+#else
+        STAT_FIELD(st_atim.tv_sec), STAT_FIELD(st_atim.tv_nsec),
+        STAT_FIELD(st_mtim.tv_sec), STAT_FIELD(st_mtim.tv_nsec),
+        STAT_FIELD(st_ctim.tv_sec), STAT_FIELD(st_ctim.tv_nsec),
+        STAT_FIELD(st_blksize), STAT_FIELD(st_blocks),
+#endif
+    };
+
+    int ret;
+    ret = CffiAddStructFromFields(ipCtxP,
+                                  sizeof(StatBuf),
+                                  statFields,
+                                  sizeof(statFields) / sizeof(statFields[0]),
+                                  NULL,
+                                  NS
+#ifdef _WIN32
+                                                 "_stat64"
+#else
+                                                 "stat"
+#endif
+    );
+
+#ifndef _WIN32
+    if (ret != TCL_OK)
+        return ret;
+
+    static FieldInfo direntFields[] = {
+	   FIELD_DEF(struct dirent, d_ino),
+	   FIELD_DEF(struct dirent, d_name),
+    };
+
+    Tcl_Obj *dnameTypeObj = Tcl_ObjPrintf(
+        "chars[%u]",
+		 (unsigned int)sizeof(((struct dirent *)0)->d_name));
+    Tcl_IncrRefCount(dnameTypeObj);
+    ret =
+        CffiAddStructFromFields(ipCtxP,
+                                sizeof(struct dirent),
+                                direntFields,
+                                sizeof(direntFields) / sizeof(direntFields[0]),
+                                dnameTypeObj,
+                                NS "dirent");
+    Tcl_DecrRefCount(dnameTypeObj);
+#endif
+
+    return ret;
+}
+
+static CffiResult CffiImportPosixCmd(CffiInterpCtx *ipCtxP)
+{
+    CffiResult ret = CffiAddPosixAliases(ipCtxP);
+    if (ret == TCL_OK)
+        ret = CffiAddCommonStructs(ipCtxP);
+    return ret;
 }
 
 #ifdef _WIN32
-static int CffiImportWin32Cmd(CffiInterpCtx *ipCtxP)
+static CffiResult CffiImportWin32Cmd(CffiInterpCtx *ipCtxP)
 {
-    return CffiAddWin32Aliases(ipCtxP);
+    CffiResult ret = CffiAddWin32Aliases(ipCtxP);
+    if (ret == TCL_OK)
+        ret = CffiAddCommonStructs(ipCtxP);
+    return ret;
 }
 #endif
 
-static int CffiImportCCmd(CffiInterpCtx *ipCtxP)
+static CffiResult CffiImportCCmd(CffiInterpCtx *ipCtxP)
 {
     return CffiAddCAliases(ipCtxP);
 }
