@@ -1,0 +1,68 @@
+# (c) 2026 Ashok P. Nadkarni
+# See LICENSE for license terms.
+#
+# Tests for the cffi::import command
+
+source [file join [file dirname [info script]] common.tcl]
+
+namespace eval cffi::test {
+    testsubcmd ::cffi::import
+    test import-C-0 "import C" -setup {
+        reset_aliases
+    } -body {
+        cffi::import C
+        list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]]
+    } -result [list [list] [list ] [lprefixcffic _Bool bool int16_t int32_t int64_t int8_t ptrdiff_t size_t ssize_t uint16_t uint32_t uint64_t uint8_t]]
+
+    test import-win32-0 "import win32" -setup {
+        reset_aliases
+    } -constraints win -body {
+        cffi::import win32
+        list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]]
+    } -result [list [list] [list ] [lprefixcffic BOOL BOOLEAN BYTE CHAR DWORD DWORDLONG DWORD_PTR HALF_PTR HANDLE INT INT_PTR LONG LONGLONG LONG_PTR LPARAM LPVOID LRESULT SHORT SIZE_T SSIZE_T UCHAR UINT UINT_PTR ULONG ULONGLONG ULONG_PTR USHORT WORD WPARAM]]
+
+    test import-posix-0.win "import posix - windows" -setup {
+        reset_aliases
+    } -constraints win -body {
+        cffi::import posix
+        list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]]
+    } -result [list [list ] [list ] [lprefixcffic dev_t ino_t off_t time_t]]
+
+    test import-posix-0.notwin "import posix - not windows" -setup {
+        reset_aliases
+        uplevel #0 cffi::alias delete *
+    } -constraints !win -body {
+        cffi::import posix
+        list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]] [lsort [cffi::rtti structs ::cffi::c::*]]
+    } -result [list [list] [list ] [lprefixcffic blkcnt_t blksize_t clock_t dev_t fsblkcnt_t fsfilcnt_t gid_t id_t ino_t key_t mode_t nlink_t off_t pid_t size_t ssize_t suseconds_t time_t uid_t] [list ::cffi::c::dirent ::cffi::c::stat]]
+
+    test import-posix-1.notwin "import posix - stat" -constraints !win -setup {
+        reset_aliases
+        catch {cffi::c::stat destroy}
+        catch {cffi::c::dirent destroy}
+        cffi::Wrapper create crtl "C Runtime"
+        unset -nocomplain stat
+    } -cleanup {
+        crtl destroy
+        unset -nocomplain stat
+    } -body {
+        cffi::import posix
+        crtl function stat {int zero} {path string buf {struct.::cffi::c::stat out retval}}
+        array set stat [stat [info nameofexecutable]]
+        list $stat(st_dev) $stat(st_ino) $stat(st_nlink) [format %o [expr {$stat(st_mode) & 0o777}]] $stat(st_uid) $stat(st_gid) $stat(st_rdev) $stat(st_size) $stat(st_blksize) $stat(st_blocks) $stat(st_atim.tv_sec) $stat(st_mtim.tv_sec) $stat(st_ctim.tv_sec)
+    } -result [exec stat [info nameofexecutable] --format "%d %i %h %a %u %g 0 %s %o %b %X %Y %W"]
+
+
+    test import-error-0.win "import - unknown set" -constraints win -body {
+        cffi::import xx
+    } -result "bad subcommand \"xx\": must be posix, win32, or C" -returnCodes error
+
+    test import-error-0.notwin "import - unknown set" -constraints !win -body {
+        cffi::import xx
+    } -result "bad subcommand \"xx\": must be posix or C" -returnCodes error
+
+
+
+}
+::tcltest::cleanupTests
+namespace delete cffi::test

@@ -421,7 +421,7 @@ namespace eval Concepts {
         below illustrates this.
 
         ```
-        % cffi::Wrapper create crtl
+        % cffi::Wrapper create crtl "C Runtime"
         ::crtl
         % crtl function dlopen {pointer counted} {path string flags int}
         % crtl function dlclose int {dlptr {pointer dispose}}
