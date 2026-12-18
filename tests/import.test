@@ -36,6 +36,12 @@ namespace eval cffi::test {
         list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]] [lsort [cffi::rtti structs ::cffi::c::*]]
     } -result [list [list] [list ] [lprefixcffic blkcnt_t blksize_t clock_t dev_t fsblkcnt_t fsfilcnt_t gid_t id_t ino_t key_t mode_t nlink_t off_t pid_t size_t ssize_t suseconds_t time_t uid_t] [list ::cffi::c::dirent ::cffi::c::stat]]
 
+    if {$::tcl_platform(os) eq "Darwin"} {
+        set execstat [exec stat -f "%d %i %l %p %u %g %z %k %b %a %m %B" [info nameofexecutable]]
+    } else {
+        set execstat [exec stat  -c "%d %i %h %a %u %g 0 %s %o %b %X %Y %W" [info nameofexecutable]]
+    }
+
     test import-posix-1.unix "import posix - unix stat" -constraints {unix && !osx} -setup {
         catch {cffi::c::stat destroy}
         cffi::Wrapper create crtl "C Runtime"
@@ -48,7 +54,7 @@ namespace eval cffi::test {
         crtl function stat {int zero} {path string buf {struct.::cffi::c::stat out retval}}
         array set stat [stat [info nameofexecutable]]
         list $stat(st_dev) $stat(st_ino) $stat(st_nlink) [format %o [expr {$stat(st_mode) & 0o777}]] $stat(st_uid) $stat(st_gid) $stat(st_rdev) $stat(st_size) $stat(st_blksize) $stat(st_blocks) $stat(st_atim.tv_sec) $stat(st_mtim.tv_sec) $stat(st_ctim.tv_sec)
-    } -result [exec stat [info nameofexecutable] --format "%d %i %h %a %u %g 0 %s %o %b %X %Y %W"]
+    } -result $execstat
 
     test import-posix-1.osx "import posix - osx stat" -constraints osx -setup {
         catch {cffi::c::stat destroy}
@@ -62,7 +68,7 @@ namespace eval cffi::test {
         crtl function stat {int zero} {path string buf {struct.::cffi::c::stat out retval}}
         array set stat [stat [info nameofexecutable]]
         list $stat(st_dev) $stat(st_ino) $stat(st_nlink) $stat(st_mode) $stat(st_uid) $stat(st_gid) $stat(st_size) $stat(st_blksize) $stat(st_blocks) $stat(atimespec.tv_sec) $stat(st_mtimespec.tv_sec) $stat(st_ctimespec.tv_sec)
-    } -result [exec stat [info nameofexecutable] --format "%d %i %l %p %u %g %z %k %b %a %m %B"]
+    } -result $execstat
 
     test import-posix-2.unix "import posix - dirent" -constraints !win -setup {
         catch {cffi::c::dirent destroy}
