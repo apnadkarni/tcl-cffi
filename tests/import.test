@@ -67,7 +67,7 @@ namespace eval cffi::test {
         cffi::import posix
         crtl function stat {int zero} {path string buf {struct.::cffi::c::stat out retval}}
         array set stat [stat [info nameofexecutable]]
-        list $stat(st_dev) $stat(st_ino) $stat(st_nlink) $stat(st_mode) $stat(st_uid) $stat(st_gid) $stat(st_size) $stat(st_blksize) $stat(st_blocks) $stat(st_atimespec.tv_sec) $stat(st_mtimespec.tv_sec) $stat(st_ctimespec.tv_sec)
+        list $stat(st_dev) $stat(st_ino) $stat(st_nlink) [format %o $stat(st_mode)] $stat(st_uid) $stat(st_gid) $stat(st_size) $stat(st_blksize) $stat(st_blocks) $stat(st_atimespec.tv_sec) $stat(st_mtimespec.tv_sec) $stat(st_ctimespec.tv_sec)
     } -result $execstat
 
     test import-posix-2.unix "import posix - dirent" -constraints !win -setup {
