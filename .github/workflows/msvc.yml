@@ -69,7 +69,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v1
+      uses: apnadkarni/tcl-setup@v3
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
         target-arch: ${{ matrix.target-arch }}
@@ -105,7 +105,7 @@ jobs:
 
     - name: Make with libffi
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v1
+      uses: apnadkarni/tcl-build-extension@v3
       with:
         toolchain: 'vc'
         run-tests: ${{ inputs.run-tests }}
@@ -114,7 +114,7 @@ jobs:
 
     - name: Make with dyncall
       if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v1
+      uses: apnadkarni/tcl-build-extension@v3
       with:
         toolchain: 'vc'
         run-tests: ${{ inputs.run-tests }}

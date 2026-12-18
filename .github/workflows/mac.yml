@@ -59,7 +59,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@main
+      uses: apnadkarni/tcl-setup@v3
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
 
@@ -83,7 +83,7 @@ jobs:
 
     - name: Build with dyncall extension
       if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@main
+      uses: apnadkarni/tcl-build-extension@v3
       with:
         build-subdir: 'build-with-dyncall'
         run-tests: ${{ inputs.run-tests }}
@@ -91,7 +91,7 @@ jobs:
 
     - name: Build with libffi extension
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v1
+      uses: apnadkarni/tcl-build-extension@v3
       with:
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}
