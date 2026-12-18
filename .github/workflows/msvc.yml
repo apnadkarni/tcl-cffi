@@ -61,13 +61,6 @@ jobs:
         target-arch: ${{ fromJSON(github.event.inputs.target-architectures) }}
     runs-on: ${{ matrix.runner-os }}
     steps:
-    # Note msvc defaults to 64-bit
-    - name: Init MSVC
-      shell: cmd
-      run: |
-        for /f "usebackq tokens=*" %%i in (`vswhere -latest -property installationPath`) do set "VS_PATH=%%i"
-        call "%VS_PATH%\VC\Auxiliary\Build\vcvarsall.bat" ${{ matrix.target-arch }}
-        set | findstr /i "^VC ^VCTools ^Windows ^Universal ^INCLUDE ^LIB ^PATH ^DevEnv" >> %GITHUB_ENV%
 
     - name: Setup Tcl
       id: tcl-setup-step
