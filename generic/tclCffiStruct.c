@@ -2530,7 +2530,7 @@ CffiStructDestroyCmd(Tcl_Interp *ip,
 {
     /*
     * objv[0] is the command name for the struct instance. Deleteing
-    * the command will also release associated resources including structP.
+    * the command will also release associated resources including structP if they are not referenced elsewhere.
     */
     if (Tcl_DeleteCommand(ip, Tcl_GetString(objv[0])) == 0)
         return TCL_OK;

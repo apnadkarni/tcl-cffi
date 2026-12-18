@@ -28,7 +28,7 @@ namespace eval cffi::test {
         list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]]
     } -result [list [list ] [list ] [lprefixcffic dev_t ino_t off_t time_t]]
 
-    test import-posix-0.notwin "import posix - not windows" -setup {
+    test import-posix-0.unix "import posix - unix" -setup {
         reset_aliases
         uplevel #0 cffi::alias delete *
     } -constraints !win -body {
@@ -36,10 +36,8 @@ namespace eval cffi::test {
         list [cffi::alias list] [cffi::alias list ::*] [lsort [cffi::alias list ::cffi::c::*]] [lsort [cffi::rtti structs ::cffi::c::*]]
     } -result [list [list] [list ] [lprefixcffic blkcnt_t blksize_t clock_t dev_t fsblkcnt_t fsfilcnt_t gid_t id_t ino_t key_t mode_t nlink_t off_t pid_t size_t ssize_t suseconds_t time_t uid_t] [list ::cffi::c::dirent ::cffi::c::stat]]
 
-    test import-posix-1.notwin "import posix - stat" -constraints !win -setup {
-        reset_aliases
+    test import-posix-1.unix "import posix - stat" -constraints !win -setup {
         catch {cffi::c::stat destroy}
-        catch {cffi::c::dirent destroy}
         cffi::Wrapper create crtl "C Runtime"
         unset -nocomplain stat
     } -cleanup {
@@ -49,9 +47,38 @@ namespace eval cffi::test {
         cffi::import posix
         crtl function stat {int zero} {path string buf {struct.::cffi::c::stat out retval}}
         array set stat [stat [info nameofexecutable]]
-        list $stat(st_dev) $stat(st_ino) $stat(st_nlink) [format %o [expr {$stat(st_mode) & 0o777}]] $stat(st_uid) $stat(st_gid) $stat(st_rdev) $stat(st_size) $stat(st_blksize) $stat(st_blocks) $stat(st_atim.tv_sec) $stat(st_mtim.tv_sec) $stat(st_ctim.tv_sec)
+        set result [list $stat(st_dev) $stat(st_ino) $stat(st_nlink) [format %o [expr {$stat(st_mode) & 0o777}]] $stat(st_uid) $stat(st_gid) $stat(st_rdev) $stat(st_size) $stat(st_blksize) $stat(st_blocks)]
+        if {$::tcl_platform(os) eq "Darwin"} {
+            lappend result $stat(atimespec.tv_sec) $stat(st_mtimespec.tv_sec) $stat(st_ctimespec.tv_sec)
+        } else {
+            lappend result $stat(st_atim.tv_sec) $stat(st_mtim.tv_sec) $stat(st_ctim.tv_sec)
+        }
     } -result [exec stat [info nameofexecutable] --format "%d %i %h %a %u %g 0 %s %o %b %X %Y %W"]
 
+    test import-posix-2.unix "import posix - dirent" -constraints !win -setup {
+        catch {cffi::c::dirent destroy}
+        cffi::Wrapper create crtl "C Runtime"
+        crtl function opendir pointer.DIR {path string}
+        crtl function closedir {int zero} {dirPtr {pointer.DIR dispose}}
+        crtl function readdir {pointer.::cffi::c::dirent unsafe} {dirp pointer.DIR}
+        set dir [tcltest::makeDirectory import-posix-2]
+        tcltest::makeFile "" a.txt $dir
+        tcltest::makeFile "" b.txt $dir
+    } -cleanup {
+        crtl destroy
+        unset -nocomplain stat
+    } -body {
+        cffi::import posix
+        set dirPtr [opendir $dir]
+        set files [list ]
+        set inodes [list ]
+        while {![catch {set direntPtr [readdir $dirPtr]}]} {
+            lappend files [cffi::c::dirent getnative! $direntPtr d_name]
+            lappend inodes [string is integer -strict [cffi::c::dirent getnative! $direntPtr d_ino]]
+        }
+        closedir $dirPtr
+        list [lsort $files] $inodes
+    } -result [list {. .. a.txt b.txt} {1 1 1 1}]
 
     test import-error-0.win "import - unknown set" -constraints win -body {
         cffi::import xx

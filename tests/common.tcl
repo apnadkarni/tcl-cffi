@@ -5,6 +5,7 @@
 
 package require tcltest
 eval tcltest::configure $argv
+tcltest::testConstraint osx [expr {$::tcl_platform(os) eq "Darwin"}]
 
 set NS cffi
 if {[namespace exists ${NS}::test]} {

@@ -291,7 +291,7 @@ CffiAddStructFromFields(CffiInterpCtx *ipCtxP,
 
 }
 
-/* Function: CffiAddCommonStructs
+/* Function: CffiAddPosixStructs
  * Creates Unix-specific definitions for types like stat
  *
  * Parameters:
@@ -301,8 +301,10 @@ CffiAddStructFromFields(CffiInterpCtx *ipCtxP,
  * A Tcl return code.
  */
 static int
-CffiAddCommonStructs(CffiInterpCtx *ipCtxP)
+CffiAddPosixStructs(CffiInterpCtx *ipCtxP)
 {
+    int ret = TCL_OK;
+
 #define FIELD_SIZE(structType_, fieldName_) \
     sizeof(((structType_ *)0)->fieldName_)
 #define FIELD_DEF(structType_, fieldName_)                           \
@@ -311,14 +313,19 @@ CffiAddCommonStructs(CffiInterpCtx *ipCtxP)
             FIELD_SIZE(structType_, fieldName_),                     \
             CFFI_BASETYPE_FROM_CVALUE(((structType_ *)0)->fieldName_) \
     }
+
+    /*
+     * Windows does not define POSIX structs except stat and even that
+     * is not useful because of limited timestamp width.
+     */
+#ifndef _WIN32
+
 #define STAT_FIELD(fieldName_) FIELD_DEF(StatBuf, fieldName_)
     static FieldInfo statFields[] = {
         STAT_FIELD(st_dev), STAT_FIELD(st_ino), STAT_FIELD(st_mode),
         STAT_FIELD(st_nlink), STAT_FIELD(st_uid), STAT_FIELD(st_gid),
         STAT_FIELD(st_rdev), STAT_FIELD(st_size),
-#ifdef _WIN32
-        STAT_FIELD(st_atime), STAT_FIELD(st_mtime), STAT_FIELD(st_ctime),
-#elif defined(__APPLE__)
+#ifdef __APPLE__
         STAT_FIELD(st_atimespec.tv_sec), STAT_FIELD(st_atimespec.tv_nsec),
         STAT_FIELD(st_mtimespec.tv_sec), STAT_FIELD(st_mtimespec.tv_nsec),
         STAT_FIELD(st_ctimespec.tv_sec), STAT_FIELD(st_ctimespec.tv_nsec),
@@ -331,21 +338,15 @@ CffiAddCommonStructs(CffiInterpCtx *ipCtxP)
 #endif
     };
 
-    int ret;
     ret = CffiAddStructFromFields(ipCtxP,
                                   sizeof(StatBuf),
                                   statFields,
                                   sizeof(statFields) / sizeof(statFields[0]),
                                   NULL,
                                   NS
-#ifdef _WIN32
-                                                 "_stat64"
-#else
                                                  "stat"
-#endif
     );
 
-#ifndef _WIN32
     if (ret != TCL_OK)
         return ret;
 
@@ -375,17 +376,14 @@ static CffiResult CffiImportPosixCmd(CffiInterpCtx *ipCtxP)
 {
     CffiResult ret = CffiAddPosixAliases(ipCtxP);
     if (ret == TCL_OK)
-        ret = CffiAddCommonStructs(ipCtxP);
+        ret = CffiAddPosixStructs(ipCtxP);
     return ret;
 }
 
 #ifdef _WIN32
 static CffiResult CffiImportWin32Cmd(CffiInterpCtx *ipCtxP)
 {
-    CffiResult ret = CffiAddWin32Aliases(ipCtxP);
-    if (ret == TCL_OK)
-        ret = CffiAddCommonStructs(ipCtxP);
-    return ret;
+    return CffiAddWin32Aliases(ipCtxP);
 }
 #endif
 
