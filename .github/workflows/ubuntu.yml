@@ -55,7 +55,7 @@ jobs:
 
     steps:
     - name: Setup Tcl
-      uses: apnadkarni/tcl-setup@v1
+      uses: apnadkarni/tcl-setup@main
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
 
@@ -80,7 +80,7 @@ jobs:
 
     - name: Build with libffi extension
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v1
+      uses: apnadkarni/tcl-build-extension@main
       with:
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}
