@@ -5,6 +5,8 @@ namespace eval {Version history} {
         - The C runtime can be wrapped by passing `C Runtime` as the path
         to `cffi::Wrapper`.
 
+        - New command [::cffi::import] to define platform-specific elements.
+
         - New command [::cffi::rtti] to return metadata about program elements.
 
         - Functions, interfaces, structs and unions may have documentation
