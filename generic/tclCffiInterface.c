@@ -223,7 +223,7 @@ CffiInterfaceMethodsHelper(Tcl_Interp *ip,
         }
     }
 
-	/* methjod definition: name type params ?document? */
+	/* method definition: name type params ?document? */
     int stride = 3 + documented;
     if (nobjs % stride) {
         return Tclh_ErrorInvalidValue(
@@ -310,7 +310,7 @@ CffiInterfaceMethodsHelper(Tcl_Interp *ip,
         CffiProtoRef(protoP);
         ifcMembers[methodSlot].methodNameObj = objs[i];
         Tcl_IncrRefCount(objs[i]);
-        if (documented) {
+        if (documented && cffiEnableDocs) {
             Tcl_IncrRefCount(objs[i + 3]);
             ifcMembers[methodSlot].docObj = objs[i + 3];
         } else {
@@ -506,9 +506,13 @@ CffiInterfaceCreateCmd(ClientData cdata,
     if (idObj)
         Tcl_IncrRefCount(idObj);
 
-    ifcP->docObj = docObj;
-    if (docObj)
-        Tcl_IncrRefCount(docObj);
+    if (docObj && cffiEnableDocs) {
+        ifcP->docObj = docObj;
+        if (docObj)
+            Tcl_IncrRefCount(docObj);
+    } else {
+        ifcP->docObj = NULL;
+    }
 
     ifcP->baseIfcP = baseIfcP;
     if (baseIfcP) {

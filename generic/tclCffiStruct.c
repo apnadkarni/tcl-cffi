@@ -875,9 +875,12 @@ CffiStructParse(CffiInterpCtx *ipCtxP,
 
     Tcl_IncrRefCount(nameObj);
     structP->name      = nameObj;
-    if (docObj)
+    if (docObj && cffiEnableDocs) {
         Tcl_IncrRefCount(docObj);
-    structP->docObj = docObj;
+        structP->docObj = docObj;
+    } else {
+        structP->docObj = NULL;
+    }
 #ifdef CFFI_USE_LIBFFI
     structP->libffiTypes = NULL;
 #endif

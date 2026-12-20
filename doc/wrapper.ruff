@@ -49,7 +49,9 @@ oo::class create ${NS}::Wrapper {
         #  fntype - The type definition for the return value from the function
         #  parameters - List of alternating parameter name and type definitions
         #  docstring - documentation string that can be retrieved with the
-        #    [rtti] or [help] commands.
+        #    [rtti] or [help] commands. This is ignored unless variable
+        #    `:cffi::enableDocs` is set to true at definition time (default is false).
+
         # The command creates a Tcl command corresponding to a C function
         # contained in the library. The function must be one that follows the
         # default C calling convention (See [Calling conventions]).
@@ -88,7 +90,8 @@ oo::class create ${NS}::Wrapper {
         #  fntype - The type definition for the return value from the function
         #  parameters - List of alternating parameter name and type definitions
         #  docstring - documentation string that can be retrieved with the
-        #    [rtti] or [help] commands.
+        #    [rtti] or [help] commands. This is ignored unless variable
+        #    `:cffi::enableDocs` is set to true at definition time (default is false).
         #
         # The command creates a Tcl command corresponding to a C function
         # contained in the library. The function must be one that follows the
@@ -106,7 +109,8 @@ oo::class create ${NS}::Wrapper {
         #  fnlist - list of function definitions
         #  -ignoremissing - do not raise an error if a function is not found
         #  -documented - specifies each function definition has a documentation
-        #   string element.
+        #   string element. This is ignored unless variable `:cffi::enableDocs` is
+        #   set to true at definition time (default is false).
         # This is a wrapper around the [function] method that provides some
         # syntactic sugar for defining multiple functions. By default, the $fnlist
         # argument is a flat (not nested) list of function name, return type and
@@ -127,7 +131,8 @@ oo::class create ${NS}::Wrapper {
         #  fnlist - list of function definitions
         #  -ignoremissing - do not raise an error if a function is not found
         #  -documented - specifies each function definition has a documentation
-        #   string element.
+        #   string element. This is ignored unless variable `:cffi::enableDocs` is
+        #   set to true at definition time (default is false).
         # This is a wrapper around the [stdcall] method that provides some
         # syntactic sugar for defining multiple functions. The $fnlist
         # argument has the same form as described for the [functions] method.

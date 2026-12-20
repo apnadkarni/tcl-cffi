@@ -89,21 +89,43 @@ namespace eval ${NS}::test {
     } -body {
         cffi::help int_to_int
     } -result "Syntax: ::cffi::test::int_to_int -> int"
-    test help-function-7 {help with doc} -setup {
+    test help-function-7.0 {help with doc disabled} -setup {
         # Note bogus params, but no matter, not actually calling
         testDll function int_to_int void {} {Converts int to int}
     } -cleanup {
         rename int_to_int {}
     } -body {
         cffi::help function int_to_int
+    } -result "Syntax: ::cffi::test::int_to_int"
+    test help-function-7.1 {help with doc enabled} -setup {
+        # Note bogus params, but no matter, not actually calling
+	set ::cffi::enableDocs 1
+        testDll function int_to_int void {} {Converts int to int}
+    } -cleanup {
+        rename int_to_int {}
+	set ::cffi::enableDocs 0
+    } -body {
+        cffi::help function int_to_int
     } -result "Syntax: ::cffi::test::int_to_int\nConverts int to int"
-    test help-function-8 {help with doc - functions -documented} -setup {
+    test help-function-8.0 {help with doc - functions -documented disabled} -setup {
         # Note bogus params, but no matter, not actually calling
         testDll functions {
             int_to_int void {} {Converts int to int}
         } -documented
     } -cleanup {
         rename int_to_int {}
+    } -body {
+        cffi::help function int_to_int
+    } -result "Syntax: ::cffi::test::int_to_int"
+    test help-function-8.1 {help with doc - functions -documented enabled} -setup {
+        # Note bogus params, but no matter, not actually calling
+	set ::cffi::enableDocs 1
+        testDll functions {
+            int_to_int void {} {Converts int to int}
+        } -documented
+    } -cleanup {
+        rename int_to_int {}
+	set ::cffi::enableDocs 0
     } -body {
         cffi::help function int_to_int
     } -result "Syntax: ::cffi::test::int_to_int\nConverts int to int"
@@ -139,12 +161,23 @@ namespace eval ${NS}::test {
         cffi::help ::TestStruct
     } -result $desc
 
-    test help-struct-2 {help struct with documentation} -setup {
+    test help-struct-2.0 {help struct with documentation disabled} -setup {
         cffi::Struct create S {i int} -document "This is struct S"
     } -body {
         cffi::help struct S
     } -cleanup {
         S destroy
+    } -result {Struct: ::cffi::test::S
+  Fields:
+    i: int}
+    test help-struct-2.1 {help struct with documentation enabled} -setup {
+	set ::cffi::enableDocs 1
+        cffi::Struct create S {i int} -document "This is struct S"
+    } -body {
+        cffi::help struct S
+    } -cleanup {
+        S destroy
+	set ::cffi::enableDocs 0
     } -result {Struct: ::cffi::test::S
   Fields:
     i: int
@@ -157,12 +190,23 @@ This is struct S}
     test help-union-1 {help union implicit} -body {
         cffi::help ::TestUnion
     } -result "Union: ::TestUnion\n  Fields:\n    i: int\n    dbl: double\n    uc: uchar"
-    test help-union-2 {help union with documentation} -setup {
+    test help-union-2.0 {help union with documentation disabled} -setup {
         cffi::Union create U {i int} -document "This is union U"
     } -body {
         cffi::help union U
     } -cleanup {
         U destroy
+    } -result {Union: ::cffi::test::U
+  Fields:
+    i: int}
+    test help-union-2.1 {help union with documentation enabled} -setup {
+	set ::cffi::enableDocs 1
+        cffi::Union create U {i int} -document "This is union U"
+    } -body {
+        cffi::help union U
+    } -cleanup {
+        U destroy
+	set ::cffi::enableDocs 0
     } -result {Union: ::cffi::test::U
   Fields:
     i: int
@@ -247,7 +291,7 @@ This is union U}
         rename Base {}
     } -result "Interface: ::cffi::test::Base\n  Methods:\n    delete get set (::cffi::test::Base)"
 
-    test help-interface-3 {help interface - documented} -setup {
+    test help-interface-3.0 {help interface - document disabled} -setup {
         Interface create Base -document {This is the Base interface}
         Base methods {
             get int {}
@@ -258,7 +302,46 @@ This is union U}
         cffi::help interface Base
     } -cleanup {
         rename Base {}
+    } -result "Interface: ::cffi::test::Base\n  Methods:\n    delete get set (::cffi::test::Base)"
+
+    test help-interface-3.1 {help interface - document enabled} -setup {
+	set ::cffi::enableDocs 1
+        Interface create Base -document {This is the Base interface}
+        Base methods {
+            get int {}
+            set int {a int}
+            delete void {}
+        }
+    } -body {
+        cffi::help interface Base
+    } -cleanup {
+        rename Base {}
+	set ::cffi::enableDocs 0
     } -result "Interface: ::cffi::test::Base\n  Methods:\n    delete get set (::cffi::test::Base)\nThis is the Base interface"
+
+    test help-interface-4.0 {help interface methods - document disabled} -setup {
+        Interface create Base
+        Base methods {
+            get int {} {The get method}
+        } -documented
+    } -body {
+        cffi::help function Base.get
+    } -cleanup {
+        rename Base {}
+    } -result "Syntax: ::cffi::test::Base.get pSelf -> int\n  pSelf: pointer.::cffi::test::Base in"
+
+    test help-interface-4.1 {help interface methods - document enabled} -setup {
+        set ::cffi::enableDocs 1
+        Interface create Base
+        Base methods {
+            get int {} {The get method}
+        } -documented
+    } -body {
+        cffi::help function Base.get
+    } -cleanup {
+        rename Base {}
+        set ::cffi::enableDocs 0
+    } -result "Syntax: ::cffi::test::Base.get pSelf -> int\n  pSelf: pointer.::cffi::test::Base in\nThe get method"
 
     # rtti
 
@@ -485,7 +568,7 @@ This is union U}
 
     ## rtti function
 
-    test rtti-function-0 {rtti function} -setup {
+    test rtti-function-0.1 {rtti function doc disabled} -setup {
         # Note bogus params, but no matter, not actually calling
         testDll function {int_to_int uu} int {d double} {Documentation string}
     } -cleanup {
@@ -497,8 +580,26 @@ This is union U}
             [dict get $rtti Name] \
             [dict get $rtti Params] \
             [dict get $rtti Return] \
+            [dict exists $rtti Doc]
+    } -result {function ::cffi::test::uu {{Name d Type {double in}}} int 0}
+
+    test rtti-function-0.1 {rtti function doc enabled} -setup {
+        # Note bogus params, but no matter, not actually calling
+	set ::cffi::enableDocs 1
+        testDll function {int_to_int uu} int {d double} {Documentation string}
+    } -cleanup {
+        rename uu {}
+	set ::cffi::enableDocs 0
+    } -body {
+        set rtti [cffi::rtti function uu]
+        list \
+            [dict get $rtti Type] \
+            [dict get $rtti Name] \
+            [dict get $rtti Params] \
+            [dict get $rtti Return] \
             [dict get $rtti Doc]
     } -result {function ::cffi::test::uu {{Name d Type {double in}}} int {Documentation string}}
+
 
     test rtti-function-1 {rtti function - no params, no doc, no return} -setup {
         # Note bogus params, but no matter, not actually calling
@@ -515,7 +616,7 @@ This is union U}
             [dict exists $rtti Doc]
     } -result {function ::cffi::test::uint_to_uint {} 0 0}
 
-    test rtti-function-2 {rtti function - stdcall} -setup {
+    test rtti-function-2.0 {rtti function - stdcall doc disabled} -setup {
         # Note bogus params, but no matter, not actually calling
         testDll stdcall stdcalltest int {d double d2 double} {Documentation string}
     } -cleanup {
@@ -527,17 +628,59 @@ This is union U}
             [dict get $rtti Name] \
             [dict get $rtti Params] \
             [dict get $rtti Return] \
+            [dict exists $rtti Doc]
+    } -result {function ::cffi::test::stdcalltest {{Name d Type {double in}} {Name d2 Type {double in}}} int 0}
+
+    test rtti-function-2.1 {rtti function - stdcall doc enabled} -setup {
+        # Note bogus params, but no matter, not actually calling
+	set ::cffi::enableDocs 1
+        testDll stdcall stdcalltest int {d double d2 double} {Documentation string}
+    } -cleanup {
+	set ::cffi::enableDocs 0
+        rename stdcalltest {}
+    } -body {
+        set rtti [cffi::rtti function stdcalltest]
+        list \
+            [dict get $rtti Type] \
+            [dict get $rtti Name] \
+            [dict get $rtti Params] \
+            [dict get $rtti Return] \
             [dict get $rtti Doc]
     } -result {function ::cffi::test::stdcalltest {{Name d Type {double in}} {Name d2 Type {double in}}} int {Documentation string}}
 
-    test rtti-function-3 {Multiple functions with doc} -setup {
+    test rtti-function-3.0 {Multiple functions with doc disabled} -setup {
         testDll functions {
             onearg int {a int} {The onearg function}
             {twoargs twoargs-alias} int {a int b int} {The twoarg function}
         } -documented
     } -body {
         set rtti [cffi::rtti function onearg]
-        set rtti2 [cffi::rtti function onearg]
+        set rtti2 [cffi::rtti function twoargs-alias]
+        list \
+            [dict get $rtti Type] \
+            [dict get $rtti Name] \
+            [dict get $rtti Params] \
+            [dict get $rtti Return] \
+            [dict exists $rtti Doc] \
+            [dict get $rtti2 Type] \
+            [dict get $rtti2 Name] \
+            [dict get $rtti2 Params] \
+            [dict get $rtti2 Return] \
+            [dict exists $rtti2 Doc]
+    } -cleanup {
+        rename onearg {}
+        rename twoargs-alias {}
+    } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int 0 function ::cffi::test::twoargs-alias {{Name a Type {int in}} {Name b Type {int in}}} int 0}
+
+    test rtti-function-3.1 {Multiple functions with doc enabled} -setup {
+	set ::cffi::enableDocs 1
+        testDll functions {
+            onearg int {a int} {The onearg function}
+            {twoargs twoargs-alias} int {a int b int} {The twoarg function}
+        } -documented
+    } -body {
+        set rtti [cffi::rtti function onearg]
+        set rtti2 [cffi::rtti function twoargs-alias]
         list \
             [dict get $rtti Type] \
             [dict get $rtti Name] \
@@ -548,12 +691,14 @@ This is union U}
             [dict get $rtti2 Name] \
             [dict get $rtti2 Params] \
             [dict get $rtti2 Return] \
-            [dict get $rtti2 Doc] \
+            [dict get $rtti2 Doc]
     } -cleanup {
+	set ::cffi::enableDocs 0
         rename onearg {}
         rename twoargs-alias {}
-    } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function} function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function}}
-    test rtti-function-4 {Multiple stdcalls with doc} -setup {
+    } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function} function ::cffi::test::twoargs-alias {{Name a Type {int in}} {Name b Type {int in}}} int {The twoarg function}}
+
+    test rtti-function-4.0 {Multiple stdcalls with doc disabled} -setup {
         # NOT REALLY STDCALLS! Only defined, not called so no matter
         testDll stdcalls {
             onearg int {a int} {The onearg function}
@@ -561,7 +706,33 @@ This is union U}
         } -documented
     } -body {
         set rtti [cffi::rtti function onearg]
-        set rtti2 [cffi::rtti function onearg]
+        set rtti2 [cffi::rtti function twoargs-alias]
+        list \
+            [dict get $rtti Type] \
+            [dict get $rtti Name] \
+            [dict get $rtti Params] \
+            [dict get $rtti Return] \
+            [dict exists $rtti Doc] \
+            [dict get $rtti2 Type] \
+            [dict get $rtti2 Name] \
+            [dict get $rtti2 Params] \
+            [dict get $rtti2 Return] \
+            [dict exists $rtti2 Doc]
+    } -cleanup {
+        rename onearg {}
+        rename twoargs-alias {}
+    } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int 0 function ::cffi::test::twoargs-alias {{Name a Type {int in}} {Name b Type {int in}}} int 0}
+
+    test rtti-function-4.1 {Multiple stdcalls with doc enabled} -setup {
+        # NOT REALLY STDCALLS! Only defined, not called so no matter
+	set ::cffi::enableDocs 1
+        testDll stdcalls {
+            onearg int {a int} {The onearg function}
+            {twoargs twoargs-alias} int {a int b int} {The twoarg function}
+        } -documented
+    } -body {
+        set rtti [cffi::rtti function onearg]
+        set rtti2 [cffi::rtti function twoargs-alias]
         list \
             [dict get $rtti Type] \
             [dict get $rtti Name] \
@@ -574,9 +745,11 @@ This is union U}
             [dict get $rtti2 Return] \
             [dict get $rtti2 Doc] \
     } -cleanup {
+	set ::cffi::enableDocs 0
         rename onearg {}
         rename twoargs-alias {}
-    } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function} function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function}}
+    } -result {function ::cffi::test::onearg {{Name a Type {int in}}} int {The onearg function} function ::cffi::test::twoargs-alias {{Name a Type {int in}} {Name b Type {int in}}} int {The twoarg function}}
+
     test rtti-function-5 {rtti function for method} -setup {
         Interface create Base
         Base methods {
@@ -589,8 +762,9 @@ This is union U}
     } -cleanup {
         rename Base ""
     } -result {Type method Name ::cffi::test::Base.set Params {{Name pSelf Type {pointer.::cffi::test::Base in}} {Name a Type {int in}}} Return int}
-
-    test rtti-function-6 {rtti function for documented method} -setup {
+    test rtti-function-6.0 {
+	rtti function for documented method - doc disabled
+    } -setup {
         Interface create Base
         Base methods {
             get int {} {docs for get}
@@ -601,7 +775,24 @@ This is union U}
         cffi::rtti function Base.get
     } -cleanup {
         rename Base ""
+    } -result {Type method Name ::cffi::test::Base.get Params {{Name pSelf Type {pointer.::cffi::test::Base in}}} Return int}
+    test rtti-function-6.1 {
+	rtti function for documented method - doc enabled
+    } -setup {
+	set ::cffi::enableDocs 1
+        Interface create Base
+        Base methods {
+            get int {} {docs for get}
+            set int {a int} {docs for set}
+            delete void {} {docs for delete}
+        } -documented
+    } -body {
+        cffi::rtti function Base.get
+    } -cleanup {
+	set ::cffi::enableDocs 0
+        rename Base ""
     } -result {Type method Name ::cffi::test::Base.get Params {{Name pSelf Type {pointer.::cffi::test::Base in}}} Return int Doc {docs for get}}
+
 
     ## rtti struct
     test rtti-struct-0 {rtti struct} -setup {
@@ -612,12 +803,22 @@ This is union U}
         S destroy
     } -result {Name ::cffi::test::S Type struct Fields {{Name c Type schar} {Name i Type int}}}
 
-    test rtti-struct-1 {rtti struct with docstring} -setup {
+    test rtti-struct-1.0 {rtti struct with docstring disabled} -setup {
         cffi::Struct create S "c schar i int" -document {S documentation}
     } -body {
         cffi::rtti struct S
     } -cleanup {
         S destroy
+    } -result {Name ::cffi::test::S Type struct Fields {{Name c Type schar} {Name i Type int}}}
+
+    test rtti-struct-1.1 {rtti struct with docstring enabled} -setup {
+	set ::cffi::enableDocs 1
+        cffi::Struct create S "c schar i int" -document {S documentation}
+    } -body {
+        cffi::rtti struct S
+    } -cleanup {
+        S destroy
+	set ::cffi::enableDocs 0
     } -result {Name ::cffi::test::S Type struct Fields {{Name c Type schar} {Name i Type int}} Doc {S documentation}}
 
     ## rtti union
@@ -629,12 +830,22 @@ This is union U}
         U destroy
     } -result {Name ::cffi::test::U Type union Fields {{Name c Type schar} {Name i Type int}}}
 
-    test rtti-union-1 {rtti union with docstring} -setup {
+    test rtti-union-1.0 {rtti union with docstring disabled} -setup {
         cffi::Union create U "c schar i int" -document {U documentation}
     } -body {
         cffi::rtti union U
     } -cleanup {
         U destroy
+    } -result {Name ::cffi::test::U Type union Fields {{Name c Type schar} {Name i Type int}}}
+
+    test rtti-union-1.1 {rtti union with docstring enabled} -setup {
+	set ::cffi::enableDocs 1
+        cffi::Union create U "c schar i int" -document {U documentation}
+    } -body {
+        cffi::rtti union U
+    } -cleanup {
+        U destroy
+	set ::cffi::enableDocs 0
     } -result {Name ::cffi::test::U Type union Fields {{Name c Type schar} {Name i Type int}} Doc {U documentation}}
 
     ## rtti alias
@@ -674,7 +885,7 @@ This is union U}
         rename Base {}
     } -result {Type interface Name ::cffi::test::Derived Methods {::cffi::test::Derived setmax ::cffi::test::Base {get set delete}} Super ::cffi::test::Base}
 
-    test rtti-interface-1 {rtti interface with documentation} -setup {
+    test rtti-interface-1.0 {rtti interface with documentation disabled} -setup {
         Interface create Base -document {This is Base}
         Base methods {
             get int {}
@@ -685,8 +896,46 @@ This is union U}
         cffi::rtti interface Base
     } -cleanup {
         rename Base {}
+    } -result {Type interface Name ::cffi::test::Base Methods {::cffi::test::Base {get set delete}}}
+
+    test rtti-interface-1.1 {rtti interface with documentation enabled} -setup {
+	set ::cffi::enableDocs 1
+        Interface create Base -document {This is Base}
+        Base methods {
+            get int {}
+            set int {a int}
+            delete void {}
+        }
+    } -body {
+        cffi::rtti interface Base
+    } -cleanup {
+        rename Base {}
+	set ::cffi::enableDocs 0
     } -result {Type interface Name ::cffi::test::Base Methods {::cffi::test::Base {get set delete}} Doc {This is Base}}
 
+    test rtti-interface-2.0 {rtti interface methods documentation disabled} -setup {
+        Interface create Base
+        Base methods {
+            get int {} {The get method}
+        } -documented
+    } -body {
+        cffi::rtti function Base.get
+    } -cleanup {
+        rename Base {}
+    } -result {Type method Name ::cffi::test::Base.get Params {{Name pSelf Type {pointer.::cffi::test::Base in}}} Return int}
+
+    test rtti-interface-2.1 {rtti interface methods documentation enabled} -setup {
+        set ::cffi::enableDocs 1
+        Interface create Base
+        Base methods {
+            get int {} {The get method}
+        } -documented
+    } -body {
+        cffi::rtti function Base.get
+    } -cleanup {
+        set ::cffi::enableDocs 0
+        rename Base {}
+    } -result {Type method Name ::cffi::test::Base.get Params {{Name pSelf Type {pointer.::cffi::test::Base in}}} Return int Doc {The get method}}
 }
 
 ::tcltest::cleanupTests

@@ -2412,9 +2412,11 @@ CffiFunctionNew(CffiInterpCtx *ipCtxP,
     if (cmdNameObj)
         Tcl_IncrRefCount(cmdNameObj);
     fnP->cmdNameObj = cmdNameObj;
-    if (docObj)
+    if (docObj && cffiEnableDocs) {
         Tcl_IncrRefCount(docObj);
-    fnP->docObj = docObj;
+        fnP->docObj = docObj;
+    } else
+        fnP->docObj = NULL;
     return fnP;
 }
 

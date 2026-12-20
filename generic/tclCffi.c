@@ -38,6 +38,8 @@ static Tcl_Config cffiConfig[] = {
     {NULL, NULL}
 };
 
+/* If true, documentation strings are parsed */
+int cffiEnableDocs = 0;
 
 /* Function: CffiGetEncodingFromObj
  * Gets the Tcl_Encoding named by the passed object
@@ -349,6 +351,12 @@ Cffi_Init(Tcl_Interp *ip)
         return TCL_ERROR;
     }
 #endif
+
+    if (Tcl_CreateNamespace(ip, CFFI_NAMESPACE, NULL, NULL) == NULL) {
+        return TCL_ERROR;
+    }
+    CHECK(Tcl_LinkVar(
+        ip, CFFI_NAMESPACE "::enableDocs", &cffiEnableDocs, TCL_LINK_BOOLEAN));
 
     CHECK(Tclh_LibInit(ip, &tclhCtxP));
     CHECK(Tclh_ObjLibInit(ip, tclhCtxP));

@@ -698,6 +698,12 @@ set start_page {
     size: ulonglong in
     ````
 
+    Documentation strings can also be associated with functions, structs and
+    interface and interface methdods. If defined, both `help` and `rtti` include
+    it in their result. Note that documentation strings are ignored unless
+    the `::cffi::enableDocs` variable, which defaults to false, is true at
+    definition time.
+
     ### Limitations
 
     Each backend has some limitations in terms of passing of structs by value.

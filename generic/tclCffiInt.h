@@ -647,6 +647,11 @@ typedef enum CffiFlags {
 } CffiFlags;
 
 /*
+ * Globals
+ */
+extern int cffiEnableDocs;
+
+/*
  * Prototypes
  */
 CffiResult
