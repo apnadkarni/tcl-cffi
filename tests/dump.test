@@ -1,0 +1,221 @@
+# (c) 2021-2026 Ashok P. Nadkarni
+# See LICENSE for license terms.
+#
+# This file contains basic version and configuration tests
+
+source [file join [file dirname [info script]] common.tcl]
+
+namespace eval ${NS}::test {
+    variable testFragment "abcd"
+    variable resultFragments
+    array set resultFragments {
+        decimal {{ 97} { 98} { 99} 100}
+        hex {61 62 63 64}
+        octal {141 142 143 144}
+    }
+
+    # Generate a binary string 
+    #regsub -all {..} [binary encode hex $testString] {& } testStringHex
+
+    # Generate a string of length n from fragment s
+    proc stringn [list n [list s $testFragment]] {
+        string range \
+            [string repeat $s [expr {1 + ($n / [string length $s])}]] \
+            0 $n-1
+    }
+
+    # Return expected result as a nested list for the given radix and length
+    proc expected {num_elems num_nested_elems {radix hex}} {
+        variable resultFragments
+        set frag $resultFragments($radix)
+        set l [lrepeat [expr {1 + ($num_elems / [llength $frag])}] {*}$frag]
+        return [lmap e [splitn [lrange $l 0 $num_elems-1] $num_nested_elems] {
+            join $e " "
+        }]
+    }
+
+    # Split a list on newlines, without trailing newlines
+    proc splitnl {text} {split [string trimright $text \n] \n}
+
+    # Split a list into a nested list with sublists of n elements each
+    proc splitn {l n} {
+        set len [llength $l]
+        set result [list ]
+        while {[llength $l]} {
+            lappend result [lrange $l 0 $n-1]
+            set l [lrange $l $n end]
+        }
+        return $result
+    }
+
+    test dump-numargs-0 {missing args} -body {
+        cffi::dump
+    } -result {wrong # args: should be "cffi::dump bin ?arg ...?"} -returnCodes error
+    test dump-numargs-1 {unknown option} -body {
+        cffi::dump xyz -foo
+    } -result {bad option "-foo": must be -endian, -unit, -radix, -count, -columns, -ascii, -start, or -offsets} -returnCodes error
+
+    # Tests with option defaults
+    test dump-0 {empty argument} -body {
+        cffi::dump ""
+    } -result {}
+
+    test dump-1 {default output} -body {
+        splitnl [cffi::dump [stringn 32]]
+    } -result [expected 32 16]
+
+    test dump-2 {default output - non-multiple of column length} -body {
+        splitnl [cffi::dump [stringn 34]]
+    } -result [expected 34 16]
+
+    test dump-3 {non-ASCII printable} -body {
+        cffi::dump a\xe9b\x01c
+    } -result {61 e9 62 01 63}
+
+    test dump-error-0 {non-binary data} -body {
+        cffi::dump A\u0301\B
+    } -result {expected code point values below 0xff but value at byte offset 1 was 0x301} -returnCodes error
+
+    # Test radixes
+    variable radix
+    foreach radix {hex decimal octal} {
+        test dump-radix-$radix "-radix $radix" -body {
+            splitnl [cffi::dump [stringn 32] -radix $radix]
+        } -result [expected 32 16 $radix]
+    }
+
+    test dump-radix-error-0 {Invalid radix} -body {
+        cffi::dump abc -radix foo
+    } -result {bad radix "foo": must be hex, decimal, or octal} -returnCodes error
+
+    # Test counts
+    test dump-count-0 {Count of 0} -body {
+        cffi::dump abcd -count 0
+    } -result ""
+
+    test dump-count-1 {Negative count} -body {
+        cffi::dump abc -count -1
+    } -result {61 62 63}
+
+    test dump-count-2 {Count greater than length} -body {
+        cffi::dump abc -count 4
+    } -result {61 62 63}
+
+    test dump-count-error-0 {Non-integer count} -body {
+        cffi::dump abc -count foo
+    } -result {expected integer but got "foo"} -returnCodes error
+
+    # Test start
+
+    test dump-count-0 {-start} -body {
+        cffi::dump abcd -start 1
+    } -result {62 63 64}
+
+    test dump-count-1 {-start beyond end} -body {
+        cffi::dump abcd -start 4
+    } -result ""
+
+    test dump-count-2 {-start + -count} -body {
+        cffi::dump abcd -start 1 -count 2
+    } -result {62 63}
+
+    test dump-count-3 {-start + -count beyond end} -body {
+        cffi::dump abcd -start 1 -count 4
+    } -result {62 63 64}
+
+    test dump-count-4 {-start + negative -count} -body {
+        cffi::dump abcd -start 1 -count -1
+    } -result {62 63 64}
+
+    test dump-start-error-0 {Non-integer start} -body {
+        cffi::dump abc -start foo
+    } -result {expected integer but got "foo"} -returnCodes error
+
+    # Test units
+
+    test dump-unit-1 "-unit 1" -body {
+        splitnl [cffi::dump [stringn 48] -unit 1]
+    } -result {{61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
+
+    if {$::tcl_platform(byteOrder) eq "littleEndian"} {
+        test dump-unit-2 "-unit 2" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2]
+        } -result {{6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463} {6261 6463 6261 6463 6261 6463 6261 6463}}
+
+        test dump-unit-4 "-unit 4" -body {
+            splitnl [cffi::dump [stringn 48] -unit 4]
+        } -result {{64636261 64636261 64636261 64636261 64636261 64636261 64636261 64636261} {64636261 64636261 64636261 64636261}}
+
+        test dump-unit-8 "-unit 8" -body {
+            splitnl [cffi::dump [stringn 48] -unit 8]
+        } -result {{6463626164636261 6463626164636261 6463626164636261 6463626164636261} {6463626164636261 6463626164636261}}
+
+        test dump-unit-2-endian-native "-unit 2 -endian native" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2 -endian native]
+        } -result {{6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463} {6261 6463 6261 6463 6261 6463 6261 6463}}
+
+    } else {
+        test dump-unit-2 "-unit 2" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2]
+        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
+
+        test dump-unit-4 "-unit 4" -body {
+            splitnl [cffi::dump [stringn 48] -unit 4]
+        } -result {{61626364 61626364 61626364 61626364 61626364 61626364 61626364 61626364} {61626364 61626364 61626364 61626364}}
+
+        test dump-unit-8 "-unit 8" -body {
+            splitnl [cffi::dump [stringn 48] -unit 8]
+        } -result {{6162636461626364 6162636461626364 6162636461626364 6162636461626364} {6162636461626364 6162636461626364}}
+
+        test dump-unit-2-endian-native "-unit 2 -endian native" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2 -endian native]
+        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
+
+        test dump-unit-2-endian-native "-unit 2 -endian native" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2 -endian native]
+        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
+    }
+
+    test dump-unit-1-endian-little "-unit 1 -endian little" -body {
+        splitnl [cffi::dump [stringn 48] -unit 1 -endian little]
+    } -result {{61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
+
+    test dump-unit-2-endian-little "-unit 2 -endian little" -body {
+        splitnl [cffi::dump [stringn 48] -unit 2 -endian little]
+    } -result {{6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463} {6261 6463 6261 6463 6261 6463 6261 6463}}
+
+    test dump-unit-4-endian-little "-unit 4 -endian little" -body {
+        splitnl [cffi::dump [stringn 48] -unit 4 -endian little]
+    } -result {{64636261 64636261 64636261 64636261 64636261 64636261 64636261 64636261} {64636261 64636261 64636261 64636261}}
+
+    test dump-unit-8-endian-little "-unit 8 -endian little" -body {
+        splitnl [cffi::dump [stringn 48] -unit 8 -endian little]
+    } -result {{6463626164636261 6463626164636261 6463626164636261 6463626164636261} {6463626164636261 6463626164636261}}
+
+    test dump-unit-1-endian-big "-unit 1 -endian big" -body {
+        splitnl [cffi::dump [stringn 48] -unit 1 -endian big]
+    } -result {{61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
+
+    test dump-unit-2-endian-big "-unit 2 -endian big" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2 -endian big]
+        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
+
+    test dump-unit-4-endian-big "-unit 4" -body {
+        splitnl [cffi::dump [stringn 48] -unit 4 -endian big]
+    } -result {{61626364 61626364 61626364 61626364 61626364 61626364 61626364 61626364} {61626364 61626364 61626364 61626364}}
+
+    test dump-unit-8-endian-big "-unit 8 -endian big" -body {
+        splitnl [cffi::dump [stringn 48] -unit 8 -endian big]
+    } -result {{6162636461626364 6162636461626364 6162636461626364 6162636461626364} {6162636461626364 6162636461626364}}
+
+    test dump-unit-error-0 {Non-integer unit} -body {
+        cffi::dump abc -unit foo
+    } -result {Invalid value "foo" for option "-unit". Must be 1, 2, 4 or 8.} -returnCodes error
+
+    test dump-unit-error-1 {Invalid unit integer} -body {
+        cffi::dump abc -unit 3
+    } -result {Invalid value "3" for option "-unit". Must be 1, 2, 4 or 8.} -returnCodes error
+}
+
+::tcltest::cleanupTests
+namespace delete cffi::test

@@ -218,3 +218,22 @@ namespace eval ${NS}::rtti {
     namespace export *
     namespace ensemble create
 }
+
+proc cffi::dump {bytes args} {
+    # Returns a human readable representation of a binary string.
+    #   bytes - A Tcl binary string.
+    #   -ascii - Insert lines showing characters for printable ASCII values in
+    #      each byte. May only be specified if `-radix` is `hex` or `-unit` is 1.
+    #   -columns NUMCOLS - number of columns. If 0 or negative, the number of
+    #      columns is computed based on other options and a terminal width of 80.
+    #   -count - Number of bytes to process from `bytes`
+    #   -endian - One of `little`, `big` or `native` (default) for multibyte
+    #      representation
+    #   -offsets - Print offsets of starting byte on each line in hex
+    #   -radix - One of `hex` (default), `octal` or `decimal`
+    #   -start - The starting index (default 0) into `bytes` to process
+    #   -unit  - 1, 2, 4 or 8 to display units of bytes, 16, 32 and 64-bit values.
+    #
+    # The return value is mean to be printed for human consumption. No assumption
+    # should be made about the exact format or layout.
+}

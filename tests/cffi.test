@@ -44,8 +44,6 @@ namespace eval ${NS}::test {
         } -result {Invalid or non-integral type specified.} -returnCodes error
     }
 
-    #######
-
     # Test interp deletion - just to ensure no crashes
     test interp-deletion-0 "Verify interpreter deletion" -body {
         for {set i 0} {$i < 10} {incr i} {
@@ -63,6 +61,7 @@ namespace eval ${NS}::test {
         }
     } -result ""
 
+    ###
 }
 
 ::tcltest::cleanupTests

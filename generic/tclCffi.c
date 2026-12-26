@@ -219,7 +219,7 @@ CffiSavedErrorsObjCmd(ClientData cdata,
 }
 
 static CffiResult
-CffiHelpObjCmd(ClientData cdata,
+CffiScriptCmd(ClientData cdata,
                Tcl_Interp *ip,
                int objc,
                Tcl_Obj *const objv[])
@@ -407,7 +407,9 @@ Cffi_Init(Tcl_Interp *ip)
     Tcl_CreateObjCommand(
         ip, CFFI_NAMESPACE "::savederrors", CffiSavedErrorsObjCmd, ipCtxP, NULL);
     Tcl_CreateObjCommand(
-        ip, CFFI_NAMESPACE "::help", CffiHelpObjCmd, NULL, NULL);
+        ip, CFFI_NAMESPACE "::help", CffiScriptCmd, NULL, NULL);
+    Tcl_CreateObjCommand(
+        ip, CFFI_NAMESPACE "::dump", CffiScriptCmd, NULL, NULL);
     Tcl_CreateObjCommand(
         ip, CFFI_NAMESPACE "::import", CffiImportObjCmd, ipCtxP, NULL);
 

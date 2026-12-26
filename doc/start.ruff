@@ -675,7 +675,11 @@ set start_page {
     functionality useful for this purpose. See the reference documentation for
     a description.
 
-    ### Introspection
+    ### Development utilities
+
+    Several commands are targeted for use during development.
+
+    #### Introspection
 
     Introspection is possible through the [::cffi::rtti] command which returns
     metadata for various program element types.
@@ -686,6 +690,8 @@ set start_page {
     % cffi::rtti function HeapAlloc
     Type function Name HeapAlloc Params {{Name heapPtr Type {pointer.::HEAP in}} {Name flags Type {uint in}} {Name size Type {ulonglong in}}} Return pointer
     ```
+
+    #### Interactive help
 
     As an aid during interactive development, the [::cffi::help] command makes
     the same information available in a more friendly format.
@@ -703,6 +709,12 @@ set start_page {
     it in their result. Note that documentation strings are ignored unless
     the `::cffi::enableDocs` variable, which defaults to false, is true at
     definition time.
+
+    #### Inspecting binary data
+
+    The [cffi::dump] command returns human readable representation of binary
+    strings in various formats. This can be used in conjunction with the
+    [cffi::memory tobinary] command to inspect memory.
 
     ### Limitations
 

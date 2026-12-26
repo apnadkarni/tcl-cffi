@@ -13,6 +13,11 @@ proc usage {} {
     puts stderr "-f\t\tOverwrite existing output files."
     puts stderr "-o output\tOutput file. By default, writes to stdout."
     puts stderr "-p PREFIX\tPrefix to use for the C identifier."
+    puts stderr "-t\t\tTreat the files as text files and translate CRLF."
+    puts stderr "\t\tThis is important for Tcl source files as otherwise"
+    puts stderr "\t\ta \\ at the end of a line followed by CR will not be"
+    puts stderr "\t\tas a continuation by eval."
+    puts stderr "-?\t\tShow this help message."
     puts stderr ""
     puts stderr "Generates a C array definition containing the contents"
     puts stderr "of each file specified on the command line. If no input"
@@ -26,11 +31,12 @@ proc main {} {
     set opts(-f) 0
     set opts(-c) 0
     set opts(-p) "arr_"
+    set opts(-t) 0
     while {[llength $args]} {
         set opt [lpop args 0]
         switch -glob $opt {
             -- {break}
-            -b - -c - -f {set opts($opt) 1}
+            -b - -c - -f - -t {set opts($opt) 1}
             -h - -o - -p {
                 if {[llength $args] == 0} {
                     puts stderr "No value specified with option \"$opt\""
@@ -38,6 +44,10 @@ proc main {} {
                     exit 1
                 }
                 set opts($opt) [lpop args 0]
+            }
+            -\? {
+                usage
+                exit 0
             }
             -* {
                 puts stderr "Unknown option \"$opt\""
@@ -65,13 +75,19 @@ proc main {} {
     }
 
     if {[llength $args] == 0} {
-        fconfigure stdin -translation binary
+        if {!$opts(-t)} {
+            fconfigure stdin -translation binary
+        }
         set inputs [list "" [read stdin]]
     } else {
         set inputs [list ]
         foreach fn $args {
             set baseName [regsub -all {[^0-9a-zA-Z]} [file tail $fn] _]
-            lappend inputs $baseName [readFile $fn binary]
+            if {[file extension $fn] in {.tcl .tk} && !$opts(-t)} {
+                puts stderr "Warning: $fn appears to be a Tcl source file and option -t not specified. Backslashes will not be treated as line continuations if eval'ed."
+            }
+            lappend inputs $baseName \
+                [readFile $fn [expr {$opts(-t) ? "text" : "binary"}]]
         }
     }
 
