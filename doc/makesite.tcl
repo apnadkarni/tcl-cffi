@@ -13,16 +13,21 @@ proc get_version {ac_path} {
 
 set version [get_version [file join [file dirname [info script]] .. configure.ac]]
 
-set docRoot [file normalize [file join [file dirname [info script]]]]
+set docRoot [file dirname [file normalize [info script]]]
 set siteDir [file join $docRoot site]
-set targetDir [file join $siteDir v$version]
+file mkdir $siteDir
+file mkdir [file join $siteDir assets]
 
+set targetDir [file join $siteDir v$version]
 if {"-nobuild" ni $::argv} {
     file delete -force $targetDir
     exec [info nameofexecutable] makedocs.tcl html -outdir $targetDir
 }
+file copy -force [file join $targetDir assets ruff-min.css] [file join $siteDir assets]
+file copy -force [file join $targetDir assets ruff-min.js] [file join $siteDir assets]
 
-set verDirs [lsort -nocase -decreasing [glob -directory $siteDir -type d -tails v*]]
+set verDirs [lsort -nocase -decreasing -dictionary \
+                 [glob -directory $siteDir -type d -tails v*]]
 set latest [lindex $verDirs 0]
 set fd [open [file join $siteDir _redirects] w]
 puts $fd "/          /index.html      200"
