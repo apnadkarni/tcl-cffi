@@ -215,6 +215,75 @@ namespace eval ${NS}::test {
     test dump-unit-error-1 {Invalid unit integer} -body {
         cffi::dump abc -unit 3
     } -result {Invalid value "3" for option "-unit". Must be 1, 2, 4 or 8.} -returnCodes error
+
+    test dump-unit-error-2 {Invalid length multiple} -body {
+        cffi::dump abc -unit 2
+    } -result {Data length is not a multiple of specified unit 2.} -returnCodes error
+
+    test dump-unit-error-3 {Invalid length multiple} -body {
+        cffi::dump abcde -unit 4
+    } -result {Data length is not a multiple of specified unit 4.} -returnCodes error
+
+    test dump-unit-error-4 {Invalid length multiple} -body {
+        cffi::dump abcde -unit 8
+    } -result {Data length is not a multiple of specified unit 8.} -returnCodes error
+
+    # -ascii
+
+    test dump-ascii-0 {-ascii} -body {
+        cffi::dump a\xe9b\x01cd -ascii
+    } -result "61 e9 62 01 63 64\n a     b     c  d"
+
+    test dump-ascii-unit-2-endian-little {-ascii -unit 2 -endian little} -body {
+        cffi::dump a\xe9b\x01cd -ascii -unit 2 -endian little
+    } -result "e961 0162 6463\n   a    b  d c"
+
+    test dump-ascii-unit-4-endian-little {-ascii -unit 4 -endian little} -body {
+        cffi::dump a\xe9b\x01cde\xff -ascii -unit 4 -endian little
+    } -result "0162e961 ff656463\n   b   a    e d c"
+
+    test dump-ascii-unit-8-endian-little {-ascii -unit 8 -endian little} -body {
+        set s a\xe9b\x01cde\xff
+        cffi::dump [string cat $s [string reverse $s]] -ascii -unit 8 -endian little
+    } -result "ff6564630162e961 61e96201636465ff\n   e d c   b   a  a   b   c d e  "
+
+    test dump-ascii-unit-2-endian-big {-ascii -unit 2 -endian big} -body {
+        cffi::dump a\xe9b\x01cd -ascii -unit 2 -endian big
+    } -result "61e9 6201 6364\n a    b    c d"
+
+    test dump-ascii-unit-4-endian-big {-ascii -unit 4 -endian big} -body {
+        cffi::dump a\xe9b\x01cde\xff -ascii -unit 4 -endian big
+    } -result "61e96201 636465ff\n a   b    c d e  "
+
+    test dump-ascii-unit-8-endian-big {-ascii -unit 8 -endian big} -body {
+        set s a\xe9b\x01cde\xff
+        cffi::dump [string cat $s [string reverse $s]] -ascii -unit 8 -endian little
+    } -result "ff6564630162e961 61e96201636465ff\n   e d c   b   a  a   b   c d e  "
+
+    test dump-ascii-error-0 {-ascii -radix decimal -unit 2} -body {
+        cffi::dump a\xe9b\x01c -ascii -radix decimal -unit 2
+    } -result {Option "-ascii" requires either "-radix" to be specified as hex or "-unit" to be 1.} -returnCodes error
+
+    test dump-ascii-error-0 {-ascii -radix octal -unit 2} -body {
+        cffi::dump a\xe9b\x01c -ascii -radix octal -unit 2
+    } -result {Option "-ascii" requires either "-radix" to be specified as hex or "-unit" to be 1.} -returnCodes error
+
+    test dump-ascii-radix-decimal-0 {-ascii -radix decimal} -body {
+        cffi::dump a\xe9b\x01cd -ascii -radix decimal
+    } -result " 97 233  98   1  99 100\n  a       b       c   d"
+
+    test dump-ascii-radix-octal-0 {-ascii -radix octal} -body {
+        cffi::dump a\xe9b\x01cd -ascii -radix octal
+    } -result "141 351 142   1 143 144\n  a       b       c   d"
+
+    # -offsets
+
+    test dump-offsets-unit-1 "-offsets -unit 1" -body {
+        splitnl [cffi::dump [stringn 48] -offsets -unit 1]
+    } -result {{00000000: 61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {00000010: 61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {00000020: 61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
+
+    # -columns TBD
+
 }
 
 ::tcltest::cleanupTests
