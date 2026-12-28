@@ -6,6 +6,8 @@
 source [file join [file dirname [info script]] common.tcl]
 
 namespace eval ${NS}::test {
+    namespace path ::tcl::mathop
+
     variable testFragment "abcd"
     variable resultFragments
     array set resultFragments {
@@ -14,13 +16,33 @@ namespace eval ${NS}::test {
         octal {141 142 143 144}
     }
 
-    # Generate a binary string 
-    #regsub -all {..} [binary encode hex $testString] {& } testStringHex
+    variable hexFragments; # Indexed by unit,endian
+    array set hexFragments {
+        1,little {61 62 63 64}
+        2,little {6261 6463}
+        4,little {64636261}
+        8,little {6463626164636261}
+        1,big    {61 62 63 64}
+        2,big    {6162 6364}
+        4,big    {61626364}
+        8,big    {6162636461626364}
+    }
+    if {$::tcl_platform(byteOrder) eq "littleEndian"} {
+        set hexFragments(1,native) $hexFragments(1,little)
+        set hexFragments(2,native) $hexFragments(2,little)
+        set hexFragments(4,native) $hexFragments(4,little)
+        set hexFragments(8,native) $hexFragments(8,little)
+    } else {
+        set hexFragments(1,native) $hexFragments(1,big)
+        set hexFragments(2,native) $hexFragments(2,big)
+        set hexFragments(4,native) $hexFragments(4,big)
+        set hexFragments(8,native) $hexFragments(8,big)
+    }
 
     # Generate a string of length n from fragment s
     proc stringn [list n [list s $testFragment]] {
         string range \
-            [string repeat $s [expr {1 + ($n / [string length $s])}]] \
+            [string repeat $s [+ 1 [/ $n [string length $s]]]] \
             0 $n-1
     }
 
@@ -46,6 +68,15 @@ namespace eval ${NS}::test {
             set l [lrange $l $n end]
         }
         return $result
+    }
+
+    # Repeat a list to construct a list of n elements
+    proc lrepeatn {l n} {
+        if {[llength $l] == 0} {
+            error "Cannot repeat list of length 0."
+        }
+        set r [expr {1 + $n/[llength $l]}]
+        return [lrange [lrepeat $r {*}$l] 0 $n-1]
     }
 
     test dump-numargs-0 {missing args} -body {
@@ -135,78 +166,33 @@ namespace eval ${NS}::test {
 
     test dump-unit-1 "-unit 1" -body {
         splitnl [cffi::dump [stringn 48] -unit 1]
-    } -result {{61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
+    } -result [splitn [lrepeatn $hexFragments(1,native) 48] 16]
+    test dump-unit-2 "-unit 2" -body {
+        splitnl [cffi::dump [stringn 48] -unit 2]
+    } -result [splitn [lrepeatn $hexFragments(2,native) 24] 16]
+    test dump-unit-4 "-unit 4" -body {
+        splitnl [cffi::dump [stringn 48] -unit 4]
+    } -result [splitn [lrepeatn $hexFragments(4,native) 12] 8]
+    test dump-unit-8 "-unit 8" -body {
+        splitnl [cffi::dump [stringn 48] -unit 8]
+    } -result [splitn [lrepeatn $hexFragments(8,native) 6] 4]
 
-    if {$::tcl_platform(byteOrder) eq "littleEndian"} {
-        test dump-unit-2 "-unit 2" -body {
-            splitnl [cffi::dump [stringn 48] -unit 2]
-        } -result {{6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463} {6261 6463 6261 6463 6261 6463 6261 6463}}
+    # endian
 
-        test dump-unit-4 "-unit 4" -body {
-            splitnl [cffi::dump [stringn 48] -unit 4]
-        } -result {{64636261 64636261 64636261 64636261 64636261 64636261 64636261 64636261} {64636261 64636261 64636261 64636261}}
-
-        test dump-unit-8 "-unit 8" -body {
-            splitnl [cffi::dump [stringn 48] -unit 8]
-        } -result {{6463626164636261 6463626164636261 6463626164636261 6463626164636261} {6463626164636261 6463626164636261}}
-
-        test dump-unit-2-endian-native "-unit 2 -endian native" -body {
-            splitnl [cffi::dump [stringn 48] -unit 2 -endian native]
-        } -result {{6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463} {6261 6463 6261 6463 6261 6463 6261 6463}}
-
-    } else {
-        test dump-unit-2 "-unit 2" -body {
-            splitnl [cffi::dump [stringn 48] -unit 2]
-        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
-
-        test dump-unit-4 "-unit 4" -body {
-            splitnl [cffi::dump [stringn 48] -unit 4]
-        } -result {{61626364 61626364 61626364 61626364 61626364 61626364 61626364 61626364} {61626364 61626364 61626364 61626364}}
-
-        test dump-unit-8 "-unit 8" -body {
-            splitnl [cffi::dump [stringn 48] -unit 8]
-        } -result {{6162636461626364 6162636461626364 6162636461626364 6162636461626364} {6162636461626364 6162636461626364}}
-
-        test dump-unit-2-endian-native "-unit 2 -endian native" -body {
-            splitnl [cffi::dump [stringn 48] -unit 2 -endian native]
-        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
-
-        test dump-unit-2-endian-native "-unit 2 -endian native" -body {
-            splitnl [cffi::dump [stringn 48] -unit 2 -endian native]
-        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
+    foreach endian {little big native} {
+        test dump-unit-1-endian-$endian "-unit 1 -endian $endian" -body {
+            splitnl [cffi::dump [stringn 48] -unit 1 -endian $endian]
+        } -result [splitn [lrepeatn $hexFragments(1,$endian) 48] 16]
+        test dump-unit-2-endian-$endian "-unit 2 -endian $endian" -body {
+            splitnl [cffi::dump [stringn 48] -unit 2 -endian $endian]
+        } -result [splitn [lrepeatn $hexFragments(2,$endian) 24] 16]
+        test dump-unit-4-endian-$endian "-unit 4 -endian $endian" -body {
+            splitnl [cffi::dump [stringn 48] -unit 4 -endian $endian]
+        } -result [splitn [lrepeatn $hexFragments(4,$endian) 12] 8]
+        test dump-unit-8-endian-$endian "-unit 8 -endian-$endian" -body {
+            splitnl [cffi::dump [stringn 48] -unit 8 -endian $endian]
+        } -result [splitn [lrepeatn $hexFragments(8,$endian) 6] 4]
     }
-
-    test dump-unit-1-endian-little "-unit 1 -endian little" -body {
-        splitnl [cffi::dump [stringn 48] -unit 1 -endian little]
-    } -result {{61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
-
-    test dump-unit-2-endian-little "-unit 2 -endian little" -body {
-        splitnl [cffi::dump [stringn 48] -unit 2 -endian little]
-    } -result {{6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463 6261 6463} {6261 6463 6261 6463 6261 6463 6261 6463}}
-
-    test dump-unit-4-endian-little "-unit 4 -endian little" -body {
-        splitnl [cffi::dump [stringn 48] -unit 4 -endian little]
-    } -result {{64636261 64636261 64636261 64636261 64636261 64636261 64636261 64636261} {64636261 64636261 64636261 64636261}}
-
-    test dump-unit-8-endian-little "-unit 8 -endian little" -body {
-        splitnl [cffi::dump [stringn 48] -unit 8 -endian little]
-    } -result {{6463626164636261 6463626164636261 6463626164636261 6463626164636261} {6463626164636261 6463626164636261}}
-
-    test dump-unit-1-endian-big "-unit 1 -endian big" -body {
-        splitnl [cffi::dump [stringn 48] -unit 1 -endian big]
-    } -result {{61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
-
-    test dump-unit-2-endian-big "-unit 2 -endian big" -body {
-            splitnl [cffi::dump [stringn 48] -unit 2 -endian big]
-        } -result {{6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364 6162 6364} {6162 6364 6162 6364 6162 6364 6162 6364}}
-
-    test dump-unit-4-endian-big "-unit 4" -body {
-        splitnl [cffi::dump [stringn 48] -unit 4 -endian big]
-    } -result {{61626364 61626364 61626364 61626364 61626364 61626364 61626364 61626364} {61626364 61626364 61626364 61626364}}
-
-    test dump-unit-8-endian-big "-unit 8 -endian big" -body {
-        splitnl [cffi::dump [stringn 48] -unit 8 -endian big]
-    } -result {{6162636461626364 6162636461626364 6162636461626364 6162636461626364} {6162636461626364 6162636461626364}}
 
     test dump-unit-error-0 {Non-integer unit} -body {
         cffi::dump abc -unit foo
@@ -279,10 +265,53 @@ namespace eval ${NS}::test {
     # -offsets
 
     test dump-offsets-unit-1 "-offsets -unit 1" -body {
-        splitnl [cffi::dump [stringn 48] -offsets -unit 1]
-    } -result {{00000000: 61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {00000010: 61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64} {00000020: 61 62 63 64 61 62 63 64 61 62 63 64 61 62 63 64}}
+        splitnl [cffi::dump [stringn 48] -unit 1 -offsets]
+    } -result [lmap lst [splitn [lrepeatn $hexFragments(1,native) 48] 16] off {00000000: 00000010: 00000020:} {
+        linsert $lst 0 $off
+    }]
+
+    test dump-offsets-unit-2 "-offsets -unit 2" -body {
+        splitnl [cffi::dump [stringn 48] -unit 2 -offsets]
+    } -result [lmap lst [splitn [lrepeatn $hexFragments(2,native) 24] 14] off {00000000: 0000001c:} {
+        linsert $lst 0 $off
+    }]
+
+    test dump-offsets-unit-4 "-offsets -unit 4" -body {
+        splitnl [cffi::dump [stringn 48] -unit 4 -offsets]
+    } -result [lmap lst [splitn [lrepeatn $hexFragments(4,native) 12] 7] off {00000000: 0000001c:} {
+        linsert $lst 0 $off
+    }]
+
+    test dump-offsets-unit-8 "-offsets -unit 8" -body {
+        splitnl [cffi::dump [stringn 48] -unit 8 -offsets]
+    } -result [lmap lst [splitn [lrepeatn $hexFragments(8,native) 6] 4] off {00000000: 00000020:} {
+        linsert $lst 0 $off
+    }]
 
     # -columns TBD
+    test dump-columns-unit-1 {-columns -unit 1} -body {
+        cffi::dump [stringn 16] -unit 1 -columns 2
+    } -result [join [splitn [lrepeatn $hexFragments(1,native) 16] 2] \n]\n
+
+    test dump-columns-unit-2 {-columns -unit 2} -body {
+        cffi::dump [stringn 16] -unit 2 -columns 2
+    } -result [join [splitn [lrepeatn $hexFragments(2,native) 8] 2] \n]\n
+
+    test dump-columns-unit-4 {-columns -unit 4} -body {
+        cffi::dump [stringn 16] -unit 4 -columns 2
+    } -result [join [splitn [lrepeatn $hexFragments(4,native) 4] 2] \n]\n
+
+    test dump-columns-unit-8 {-columns -unit 8} -body {
+        cffi::dump [stringn 32] -unit 8 -columns 2
+    } -result [join [splitn [lrepeatn $hexFragments(8,native) 4] 2] \n]\n
+
+    test dump-columns-unit-1.1 {-columns -unit 1 incomplete line} -body {
+        cffi::dump [stringn 7] -unit 1 -columns 3
+    } -result "61 62 63\n64 61 62\n63"
+
+    test dump-columns-error-0 {Non-integer -columns} -body {
+        cffi::dump abc -columns foo
+    } -result {expected integer but got "foo"} -returnCodes error
 
 }
 
