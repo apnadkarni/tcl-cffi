@@ -820,7 +820,9 @@ namespace eval Concepts {
         - [nullifempty][Strings as NULL pointers] for `string`, `unistring`
         and `winstring` types.
         - `default`. This specifies a default field value if no value is supplied
-        for the field.
+        for the field. In the case of integer fields with the `default`
+        annotation, the string `default` may be used as a field value to
+        indicate the default value is to be used.
         - `structsize`. This annotation is specific to field type declarations
         and results in fields being automatically initialized to the size of the
         struct if no value is supplied in the dictionary value for the struct.
@@ -1410,7 +1412,12 @@ namespace eval Concepts {
         explicitly supplied. The annotation comprises of a list of two elements,
         the first being the annotation `default` and the second being the value
         to use. As for Tcl procs, if a default is specified for a parameter, all
-        subsequent parameters must also have a default specified.
+        subsequent parameters must also have a default specified. In the
+        case of integer parameters with the `default` annotation, the string
+        `default` may be passed in an invocation to indicate the default value
+        is to be used as the argument. This is convenient when the default value
+        is to be used for a parameter in a call that has additional non-default
+        arguments.
 
         - For `in` parameters, the `nullifempty` annotation is available only for
         types `string`, `unistring`, `winstring`, `binary` and `struct`. If

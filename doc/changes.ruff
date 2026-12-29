@@ -12,6 +12,10 @@ namespace eval {Version history} {
         - Functions, interfaces, structs and unions may have documentation
         strings attached.
 
+        - The string `default` may be used for integer function arguments and
+        struct fields to indicate the default value for the parameter or field
+        is to be used.
+
         - Commands `help functions` and `help stdcalls` removed. Use [::cffi::rtti]
         instead. The content of returned by other `help` commands has changed.
         *Incompatibility*.

@@ -1637,26 +1637,38 @@ CffiIntValueFromObj(Tcl_Interp *ip,
                                &enumValueObj) == TCL_OK)
             valueObj = enumValueObj;
     }
-    /* 8.6 differs in treatment of unsigned values > WIDE_MAX */
+
+    /*
+     * Loop to try with two values - the passed one and then default if
+     * the type description had one.
+     */
+    for (int i = 0; i < 2; ++i) {
+        /* 8.6 differs in treatment of unsigned values > WIDE_MAX */
 #ifdef TCLH_TCL87API
-    if (typeAttrsP
-        && ((typeAttrsP->dataType.baseType == CFFI_K_TYPE_ULONGLONG)
-            || (typeAttrsP->dataType.baseType == CFFI_K_TYPE_ULONG
-                && sizeof(unsigned long) == sizeof(Tcl_WideInt)))) {
-        Tcl_WideUInt uwide;
-        if (Tcl_GetWideUIntFromObj(ip, valueObj, &uwide) == TCL_OK) {
-            *valueP = (Tcl_WideInt) uwide;
+        if (typeAttrsP
+            && ((typeAttrsP->dataType.baseType == CFFI_K_TYPE_ULONGLONG)
+                || (typeAttrsP->dataType.baseType == CFFI_K_TYPE_ULONG
+                    && sizeof(unsigned long) == sizeof(Tcl_WideInt)))) {
+            Tcl_WideUInt uwide;
+            if (Tcl_GetWideUIntFromObj(ip, valueObj, &uwide) == TCL_OK) {
+                *valueP = (Tcl_WideInt)uwide;
+                return TCL_OK;
+            }
+        }
+#endif
+        if (Tcl_GetWideIntFromObj(ip, valueObj, &value) == TCL_OK) {
+            *valueP = value;
             return TCL_OK;
         }
-        return TCL_ERROR;
+        /* Retry if the default token specified */
+        if (typeAttrsP->parseModeSpecificObj == NULL
+            || strcmp("default", Tcl_GetString(valueObj))) {
+            /* No default or not the "default" token */
+            break;
+        }
+        valueObj = typeAttrsP->parseModeSpecificObj;
     }
-#endif
-    if (Tcl_GetWideIntFromObj(ip, valueObj, &value) == TCL_OK) {
-        *valueP = value;
-        return TCL_OK;
-    }
-    else
-        return TCL_ERROR;
+    return TCL_ERROR;
 }
 
 
@@ -1803,8 +1815,13 @@ CffiNativeScalarFromObj(CffiInterpCtx *ipCtxP,
             CHECK(CffiIntValueFromObj(ip, typeAttrsP, valueObj, &wide));    \
             val = (type_)wide;                                              \
         }                                                                   \
-        else {                                                              \
-            CHECK(objfn_(ip, valueObj, &val));                              \
+        else if (objfn_(ip, valueObj, &val) == TCL_ERROR) {                 \
+            if (typeAttrsP->parseModeSpecificObj == NULL                    \
+                || strcmp("default", Tcl_GetString(valueObj))               \
+                || objfn_(NULL, typeAttrsP->parseModeSpecificObj, &val)     \
+                       == TCL_ERROR) {                                      \
+                return TCL_ERROR;                                           \
+            }                                                               \
         }                                                                   \
         *(indx + (type_ *)valueBaseP) = val;                                \
     } while (0)

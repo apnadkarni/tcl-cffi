@@ -2025,6 +2025,16 @@ namespace eval ${NS}::test {
         checkStructWithStrings {}
     } -result 0
 
+    test function-struct-field-defaults-3 "explicit field defaults in passed struct by ref" -body {
+        cffi::Struct create SimpleWithDefaults {c {uchar {default 42}} ll {longlong {default 1}} s {short {default 2}}}
+        testDll function {structCheck fn} int {s {struct.SimpleWithDefaults byref {default {}}} c schar ll longlong s short}
+        fn {c default ll 99} 42 99 2
+    } -cleanup {
+        rename fn {}
+        SimpleWithDefaults destroy
+    } -result 1
+
+
     test function-struct-field-defaults-error-0 "field invalid defaults" -body {
         cffi::Struct create SimpleWithDefaults {c {uchar {default -1}} ll {longlong {default 1}} s {short {default 2}}}
         testDll function {structCheck fn} int {s {struct.SimpleWithDefaults byref {default {}}} c schar ll longlong s short}
@@ -3006,11 +3016,24 @@ namespace eval ${NS}::test {
             testDll function $fn $type [list x [list $type [list default 1]]]
             list [$fn 0] [$fn]
         } -result [list 0 1]
+        test function-paramdefault-$type-1 "function $type explicit default" -body {
+            set fn ${type}_to_$type
+            testDll function $fn $type [list x [list $type [list default 1]]]
+            list [$fn 0] [$fn default]
+        } -result [list 0 1]
         test function-paramdefault-error-$type-0 "function $type default - wrong type" -body {
             testDll function ${type}_to_$type $type [list x [list $type [list default 1]]]
             ${type}_to_$type notanumber
         } -result {expected integer but got "notanumber"} -returnCodes error -match glob
     }
+
+    test function-paramdefault-explicit-1 {
+        function default - explicit followed by argument
+    } -body {
+        testDll function twoargs int {a {int {default 42}} b int}
+        twoargs default 1
+    } -result 43
+
     foreach type {string string.utf-8 chars[10] chars.utf-8[10]} {
         test function-paramdefault-$type-0 "function $type default" -body {
             set fn string_to_int
