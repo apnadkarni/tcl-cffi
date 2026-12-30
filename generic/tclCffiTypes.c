@@ -2062,7 +2062,6 @@ CffiNativeValueFromObj(CffiInterpCtx *ipCtxP,
             ipCtxP, typeAttrsP, valueObj, flags, valueP, 0, memlifoP));
     }
     else {
-        Tcl_Obj **valueObjList;
         Tcl_Size indx, nvalues, count;
         int baseSize;
 
@@ -2150,27 +2149,30 @@ CffiNativeValueFromObj(CffiInterpCtx *ipCtxP,
                 CHECK(CffiBytesFromObjSafe(ip, valueObj, valueP, count, NULL));
                 break;
             default:
-                /* Store each contained element */
-                if (Tcl_ListObjGetElements(
-                        ip, valueObj, &nvalues, &valueObjList)
-                    != TCL_OK)
-                    return TCL_ERROR; /* Note - if caller has specified too
-                                       * few values, it's ok         \
-                                       * because perhaps the actual count is
-                                       * specified in another       \
-                                       * parameter. If too many, only up to
-                                       * array size */
+		if (Tcl_ListObjLength(ip, valueObj, &nvalues) != TCL_OK)
+                    return TCL_ERROR;
+                /*
+                 * Note - if caller has specified too few values, it's ok
+                 * because perhaps the actual count is specified in another
+                 * parameter. If too many, only up to array size
+                 */
                 if (nvalues > count)
                     nvalues = count;
                 if (!(flags & CFFI_F_PRESERVE_ON_ERROR)) {
                     for (indx = 0; indx < nvalues; ++indx) {
-                        CHECK(CffiNativeScalarFromObj(ipCtxP,
+                        Tcl_Obj *elemP;
+                        CffiResult ret;
+                        CHECK(Tcl_ListObjIndex(ip, valueObj, indx, &elemP));
+                        Tcl_IncrRefCount(elemP);
+                        ret = CffiNativeScalarFromObj(ipCtxP,
                                                       typeAttrsP,
-                                                      valueObjList[indx],
+                                                      elemP,
                                                       flags,
                                                       valueP,
                                                       indx,
-                                                      memlifoP));
+                                                      memlifoP);
+                        Tcl_DecrRefCount(elemP);
+                        CHECK(ret);
                     }
                 }
                 else {
@@ -2188,14 +2190,20 @@ CffiNativeValueFromObj(CffiInterpCtx *ipCtxP,
                      * PRESERVE_ON_ERROR
                      */
                     for (indx = 0; indx < nvalues; ++indx) {
+                        Tcl_Obj *elemP;
+                        ret = Tcl_ListObjIndex(ip, valueObj, indx, &elemP);
+                        if (ret != TCL_OK)
+                            break; /* Need to free ds */
+                        Tcl_IncrRefCount(elemP);
                         ret = CffiNativeScalarFromObj(
                             ipCtxP,
                             typeAttrsP,
-                            valueObjList[indx],
+                            elemP,
                             flags & ~CFFI_F_PRESERVE_ON_ERROR,
                             tempP,
                             indx,
                             memlifoP);
+                        Tcl_DecrRefCount(elemP);
                         if (ret != TCL_OK)
                             break; /* Need to free ds */
                     }

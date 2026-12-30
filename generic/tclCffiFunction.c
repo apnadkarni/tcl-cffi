@@ -1151,24 +1151,29 @@ CffiArgPostProcess(CffiCall *callP, int arg_index, Tcl_Obj **resultObjP)
             /* Array of integers */
             Tcl_Obj **elemObjs;
             Tcl_Size nelems;
-            /* Note on error, keep the value */
-            if (Tcl_ListObjGetElements(NULL, valueObj, &nelems, &elemObjs)
-                == TCL_OK) {
+
+            /* Note on error, keep the original value */
+	    if (Tcl_ListObjLength(NULL, valueObj, &nelems) == TCL_OK) {
                 Tcl_Obj *enumValuesObj;
                 int i;
                 enumValuesObj = Tcl_NewListObj(nelems, NULL);
                 for (i = 0; i < nelems; ++i) {
-                    if (Tcl_GetWideIntFromObj(NULL, elemObjs[i], &wide)
-                        != TCL_OK) {
+                    Tcl_Obj *elemP;
+		    if (Tcl_ListObjIndex(NULL, valueObj, i, &elemP) != TCL_OK)
                         break;
-                    }
+                    Tcl_IncrRefCount(elemP); /* elemP arbitrary ref count! */
+                    if (Tcl_GetWideIntFromObj(NULL, elemP, &wide) != TCL_OK) {
+                        Tcl_DecrRefCount(elemP);
+                        break;
+		    }
                     enumValueObj = CffiIntValueToObj(typeAttrsP, wide);
                     if (enumValueObj)
                         Tcl_ListObjAppendElement(
                             NULL, enumValuesObj, enumValueObj);
                     else
                         Tcl_ListObjAppendElement(
-                            NULL, enumValuesObj, elemObjs[i]);
+                            NULL, enumValuesObj, elemP);
+                    Tcl_DecrRefCount(elemP);
                 }
                 if (i == nelems) {
                     /* All converted successfully */
@@ -1176,7 +1181,7 @@ CffiArgPostProcess(CffiCall *callP, int arg_index, Tcl_Obj **resultObjP)
                     valueObj = enumValuesObj;
                 }
                 else {
-                    /* Keep original */
+                    /* Keep original valueObj */
                     Tcl_DecrRefCount(enumValuesObj);
                 }
             }
