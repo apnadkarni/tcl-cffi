@@ -9,13 +9,15 @@ on:
         type: choice
         options:
           - '["core-9-0-0"]'
-          - '["core-9-0-1"]'
+          - '["core-9-0-5"]'
           - '["core-8-6-10"]'
-          - '["core-8-6-16"]'
+          - '["core-8-6-19"]'
           - '["main"]'
           - '["core-8-6-branch"]'
-          - '["core-8-6-10", "core-9-0-0"]'
-          - '["core-8-6-10", "core-8-6-16", "core-9-0-0", "core-9-0-1"]'
+          - '["core-9-0-branch"]'
+          - '["core-9-1-branch"]'
+          - '["core-8-6-10", "core-9-0-0", "core-9-1-0"]'
+          - '["core-8-6-10", "core-8-6-19", "core-9-0-0", "core-9-0-5", "core-9-1-0"]'
         default: '["core-8-6-10", "core-9-0-0"]'
       runners:  # User input for selecting OS
         description: 'OS version'
@@ -24,9 +26,10 @@ on:
         options:
           - '["windows-latest"]'
           - '["windows-2022"]'
-          - '["windows-2019"]'
-          - '["windows-2019", "windows-2022"]'
-        default: '["windows-2019", "windows-2022"]'
+          - '["windows-2025"]'
+          - '["windows-11-arm"]'
+          - '["windows-2022", "windows-2025", "windows-11-arm"]'
+        default: '["windows-2022", "windows-11-arm"]'
       target-architectures:
         description: 'x86 and/or x64'
         required: false

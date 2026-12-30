@@ -9,13 +9,15 @@ on:
         type: choice
         options:
           - '["core-9-0-0"]'
-          - '["core-9-0-1"]'
+          - '["core-9-0-5"]'
           - '["core-8-6-10"]'
-          - '["core-8-6-16"]'
+          - '["core-8-6-19"]'
           - '["main"]'
           - '["core-8-6-branch"]'
-          - '["core-8-6-10", "core-9-0-0"]'
-          - '["core-8-6-10", "core-8-6-16", "core-9-0-0", "core-9-0-1"]'
+          - '["core-9-0-branch"]'
+          - '["core-9-1-branch"]'
+          - '["core-8-6-10", "core-9-0-0", "core-9-1-0"]'
+          - '["core-8-6-10", "core-8-6-19", "core-9-0-0", "core-9-0-5", "core-9-1-0"]'
         default: '["core-8-6-10", "core-9-0-0"]'
       runners:  # User input for selecting OS
         description: 'OS version'
@@ -23,10 +25,12 @@ on:
         type: choice
         options:
           - '["macos-latest"]'
-          - '["macos-13"]'
-          - '["macos-14"]'
-          - '["macos-13", "macos-14"]'
-        default: '["macos-13", "macos-14"]'
+          - '["macos-15"]'
+          - '["macos-15-intel"]'
+          - '["macos-26"]'
+          - '["macos-26-intel"]'
+          - '["macos-15", "macos-15-intel", "macos-16", "macos-16-intel"]'
+        default: '["macos-latest"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
         required: false
