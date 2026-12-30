@@ -32,6 +32,7 @@ file copy -force [file join $siteDir $latest assets ruff-min.js] [file join $sit
 set fd [open [file join $siteDir _redirects] w]
 puts $fd "/          /index.html      200"
 puts $fd "/latest    /$latest/        200"
+puts $fd "/latest/    /$latest/       200"
 puts $fd "/latest/*  /$latest/:splat  200"
 close $fd
 
