@@ -9,7 +9,7 @@ Assumes release as in working directory ...
 Update Docs
 
 - Update README.md
-- Generate documentation - `cd doc && tclsh makedocs.tcl`
+- Generate documentation - `cd doc && tclsh makesite.tcl`
 - Commit
 - Tag release
 - Push to github

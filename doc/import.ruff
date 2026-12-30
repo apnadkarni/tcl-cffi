@@ -1,7 +1,7 @@
 # (c) 2026 Ashok P. Nadkarni
 # See LICENSE for license terms.
 
-namespace eval ${NS}::alias {
+namespace eval ${NS}::import {
     proc import {definition_set} {
         # Loads the named set of CFFI definitions
         #  definition_set - identifies the set of CFFI definitions to load

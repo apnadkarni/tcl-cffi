@@ -421,7 +421,7 @@ set start_page {
     0x000001E53EAB8F90^RECT
     % GetWindowRectAsPointer $win $praw
     1
-    % binary scan [cffi::memory tobinary $praw 16] iiii left top right bottom
+    % binary scan [::cffi::memory tobinary $praw 16] iiii left top right bottom
     4
     % puts [list $left $top $right $bottom]
     0 0 1920 1080
@@ -430,7 +430,7 @@ set start_page {
 
     In the above fragment, `cffi::memory allocate` is used to allocate memory
     tagged as `RECT`. Note that this does **not** require that the **struct**
-    `RECT` have been previously defined. The `cffi::memory tobinary` command
+    `RECT` have been previously defined. The `::cffi::memory tobinary` command
     is then used to convert the allocated memory content to a Tcl binary string.
 
     The use of `struct` definitions is to be preferred to this raw memory access
@@ -712,9 +712,9 @@ set start_page {
 
     #### Inspecting binary data
 
-    The [cffi::dump] command returns human readable representation of binary
+    The [::cffi::dump] command returns human readable representation of binary
     strings in various formats. This can be used in conjunction with the
-    [cffi::memory tobinary] command to inspect memory.
+    [::cffi::memory tobinary] command to inspect memory.
 
     ### Limitations
 

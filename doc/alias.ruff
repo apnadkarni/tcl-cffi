@@ -61,7 +61,7 @@ namespace eval ${NS}::alias {
         # Loads predefined aliases.
         #  alias_set - the alias set to load, `C`, `posix` or `win32`
         #
-        # This command is deprecated in favor of [import].
+        # This command is deprecated in favor of [::cffi::import].
     }
     namespace export *
     namespace ensemble create
