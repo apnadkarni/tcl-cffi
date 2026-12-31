@@ -32,7 +32,7 @@ on:
           - '["ubuntu-26.04"]'
           - '["ubuntu-26.04-arm"]'
           - '["ubuntu-22.04", "ubuntu-22.04-arm", "ubuntu-24.04", "ubuntu-24.04-arm", "ubuntu-26.04", "ubuntu-26.04-arm"]'
-        default: '[ubuntu-latest]'
+        default: '["ubuntu-latest"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
         required: false
@@ -52,6 +52,7 @@ on:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         runner-os: ${{ fromJSON(github.event.inputs.runners) }}
         tcl-tag: ${{ fromJSON(github.event.inputs.tcl-tags) }}
@@ -60,15 +61,15 @@ jobs:
 
     steps:
     - name: Setup Tcl
-      uses: apnadkarni/tcl-setup@v3
+      uses: apnadkarni/tcl-setup@v3-dev
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
 
-    - name: Install libuuid
+    - name: Install libuuid and libffi
       id: uuid
       run: |
        sudo apt-get update
-       sudo apt-get install uuid-dev
+       sudo apt-get install -y uuid-dev libffi-dev
 
     - name: Install dyncall
       if: inputs.with-dyncall
@@ -79,13 +80,13 @@ jobs:
         cd dyncall-1.4
         mkdir build
         cd build
-        ../configure --prefix=${{ env.TCLEXTRASDIR }}
+        ../configure --prefix=${{ env.TCLGA_EXTRAS }}
         make
         make install
 
     - name: Build with libffi extension
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v3
+      uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}
@@ -93,8 +94,8 @@ jobs:
 
     - name: Build with dyncall extension
       if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v3
+      uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         build-subdir: 'build-with-dyncall'
         run-tests: ${{ inputs.run-tests }}
-        config-opts: 'LDFLAGS=-L${{ env.TCLEXTRASDIR }}/lib CPPFLAGS=-I${{ env.TCLEXTRASDIR }}/include --with-dyncall'
+        config-opts: 'LDFLAGS=-L${{ env.TCLGA_EXTRAS }}/lib CPPFLAGS=-I${{ env.TCLGA_EXTRAS }}/include --with-dyncall'
