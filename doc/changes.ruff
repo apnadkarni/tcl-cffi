@@ -1,6 +1,6 @@
 namespace eval {Version history} {
     variable _ruff_preamble {
-        ## Changes in v2.1
+        ## Changes in v3.0
 
         - The C runtime can be wrapped by passing `C Runtime` as the path
         to `cffi::Wrapper`.
@@ -16,11 +16,20 @@ namespace eval {Version history} {
         struct fields to indicate the default value for the parameter or field
         is to be used.
 
+        - New command [::cffi::dump] to format binary strings in human-readable
+        form.
+
         - Commands `help functions` and `help stdcalls` removed. Use [::cffi::rtti]
         instead. The content of returned by other `help` commands has changed.
         *Incompatibility*.
 
+        ### Platforms and backends
+
+        - *Incompatibility* Minimum Tcl version is 9.0. For 8.x use cffi 2.0.
+
         - Libffi is now dynamically bound by default on all non-Windows platforms.
+
+        - The dyncall library is no longer supported.
 
 
         ## Changes in [v2.0](https://cffi.magicsplat.com/v2.0)
@@ -30,7 +39,7 @@ namespace eval {Version history} {
         - Support for Tcl 9
 
         - The `dyncall` backend now requires dyncall 1.4 and adds support for
-          callbacks, variable arguments and passing of structs by value.
+        callbacks, variable arguments and passing of structs by value.
 
         ### Type declarations and annotations
 
@@ -43,16 +52,14 @@ namespace eval {Version history} {
         - Array type declarations can now use aliases as the base type.
 
         - New `type` subcommands `tobinary` and `frombinary` to construct or
-          deconstruct a binary string for any type declaration.
+        deconstruct a binary string for any type declaration.
 
-        - The `nullifempty` annotation may also be applied for types `bytes`,
-          `chars` and `unichars`.
-
-        - The `nullifempty` annotation may be used for optional `out` parameters
-          to indicate they are optional.
+        - The `nullifempty` annotation may now also be applied for types `bytes`,
+        `chars` and `unichars` and used for optional `out` parameters to
+        indicate they are optional.
 
         - Added `saveerrors` annotation to save errno and Win32 error values and
-          the `savederrors` command to retrieve them.
+        the `savederrors` command to retrieve them.
 
         - New `discard` annotation to discard the result of a function call.
 
@@ -61,10 +68,10 @@ namespace eval {Version history} {
         ### Memory management
 
         - New `memory` subcommands `towinstring`, `fromwinstring`, `tounistring`
-          and `fromunistring`.
+        and `fromunistring`.
 
         - New command `memory arena` for stack-like memory allocation at script
-          level.
+        level.
 
         ### Structs
 
@@ -77,8 +84,8 @@ namespace eval {Version history} {
         ### Enums
 
         - Integer values for enum types that are bitmasks are no longer
-          automatically mapped to list of enum members. Note enum members are
-          still implicitly converted to integer values. *Incompatible change*
+        automatically mapped to list of enum members. Note enum members are
+        still implicitly converted to integer values. *Incompatible change*
 
         - New `enum` subcommand `alias` to couple an enum definition as an alias.
 
@@ -100,14 +107,14 @@ namespace eval {Version history} {
         - Annotation `retval` can be applied to parameters to `void` functions.
 
         - Added option `-ignoremissing` to `Wrapper` methods `functions` and
-          `stdcalls` to not raise error in case of missing shared library
-          functions.
+        `stdcalls` to not raise error in case of missing shared library
+        functions.
 
         - Lengths of variable size array parameters can be passed through
-          `byref` or `inout` parameters.
+        `byref` or `inout` parameters.
 
         - On error exceptions, the `errorCode` variable now includes the numeric
-          error code when one of the error handling annotations is present.
+        error code when one of the error handling annotations is present.
 
 
         ### Miscellaneous
@@ -115,7 +122,7 @@ namespace eval {Version history} {
         - Enhanced `help` command.
 
         - Built-in aliases are now loaded in the `::cffi::c` namespace and
-          implicitly included in the search path.
+        implicitly included in the search path.
 
         - Various [bug fixes](https://github.com/apnadkarni/tcl-cffi/milestone/13?closed=1).
 
