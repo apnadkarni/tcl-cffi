@@ -28,16 +28,22 @@ on:
           - '["windows-2022"]'
           - '["windows-2025"]'
           - '["windows-2022", "windows-2025"]'
-        default: '["windows-latest"]'
+          - '["windows-11-arm"]'
+          - '["windows-latest", "windows-11-arm"]'
+          - '["windows-2022", "windows-2025", "windows-11-arm"]'
+        default: '["windows-latest", "windows-11-arm"]'
       msystems:
-        description: 'mingw32 and/or mingw64'
+        description: 'MSYS2 environment(s)'
         required: false
         type: choice
         options:
           - '["mingw64"]'
-          - '["mingw32"]'
-          - '["mingw64", "mingw32"]'
-        default: '["mingw64", "mingw32"]'
+          - '["ucrt64"]'
+          - '["clang64"]'
+          - '["clangarm64"]'
+          - '["ucrt64", "clangarm64"]'
+          - '["mingw64", "ucrt64", "clang64", "clangarm64"]'
+        default: '["mingw64", "ucrt64", "clang64", "clangarm64"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
         required: false
@@ -62,6 +68,24 @@ jobs:
         runner-os: ${{ fromJSON(github.event.inputs.runners) }}
         tcl-tag: ${{ fromJSON(github.event.inputs.tcl-tags) }}
         msystem: ${{ fromJSON(github.event.inputs.msystems) }}
+        exclude:
+          # clangarm64 runs only on the ARM runner
+          - runner-os: windows-latest
+            msystem: clangarm64
+          - runner-os: windows-2022
+            msystem: clangarm64
+          - runner-os: windows-2025
+            msystem: clangarm64
+          # The x64 environments are covered by the x64 runners
+          - runner-os: windows-11-arm
+            msystem: mingw64
+          - runner-os: windows-11-arm
+            msystem: ucrt64
+          - runner-os: windows-11-arm
+            msystem: clang64
+          # This Tcl release cannot be configured for ARM64
+          - tcl-tag: core-8-6-10
+            msystem: clangarm64
     runs-on: ${{ matrix.runner-os }}
     defaults:
       run:
@@ -71,7 +95,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v3-dev
+      uses: apnadkarni/tcl-setup@v3
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
         toolchain: 'msys2'
@@ -96,7 +120,7 @@ jobs:
 
     - name: Build with libffi extension
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v3-dev
+      uses: apnadkarni/tcl-build-extension@v3
       with:
         toolchain: 'msys2'
         build-subdir: 'build-with-libffi'
@@ -104,7 +128,7 @@ jobs:
 
     - name: Build with dyncall extension
       if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v3-dev
+      uses: apnadkarni/tcl-build-extension@v3
       with:
         toolchain: 'msys2'
         build-subdir: 'build-with-dyncall'
