@@ -169,6 +169,7 @@ typedef struct {
     enum CffiBaseType baseType;
 } FieldInfo;
 
+#ifndef _WIN32 /* Silence MINGW64 warning as this fn not currently used on Windows */
 static int
 FieldOffsetCmp(const void *a, const void *b)
 {
@@ -290,6 +291,7 @@ CffiAddStructFromFields(CffiInterpCtx *ipCtxP,
     return ret;
 
 }
+#endif /* _WIN32 */
 
 /* Function: CffiAddPosixStructs
  * Creates Unix-specific definitions for types like stat
