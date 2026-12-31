@@ -29,7 +29,7 @@ on:
           - '["macos-15-intel"]'
           - '["macos-26"]'
           - '["macos-26-intel"]'
-          - '["macos-15", "macos-15-intel", "macos-16", "macos-16-intel"]'
+          - '["macos-15", "macos-15-intel", "macos-26", "macos-26-intel"]'
         default: '["macos-latest"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
@@ -50,6 +50,7 @@ on:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         runner-os: ${{ fromJSON(github.event.inputs.runners) }}
         tcl-tag: ${{ fromJSON(github.event.inputs.tcl-tags) }}
@@ -63,7 +64,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v3
+      uses: apnadkarni/tcl-setup@v3-dev
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
 
@@ -81,21 +82,21 @@ jobs:
         cd dyncall-1.4
         mkdir build
         cd build
-        ../configure --prefix=${{ env.TCLEXTRASDIR }}
+        ../configure --prefix=${{ env.TCLGA_EXTRAS }}
         make
         make install
 
     - name: Build with dyncall extension
       if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v3
+      uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         build-subdir: 'build-with-dyncall'
         run-tests: ${{ inputs.run-tests }}
-        config-opts: 'LDFLAGS=-L${{ env.TCLEXTRASDIR }}/lib CPPFLAGS=-I${{ env.TCLEXTRASDIR }}/include --with-dyncall'
+        config-opts: 'LDFLAGS=-L${{ env.TCLGA_EXTRAS }}/lib CPPFLAGS=-I${{ env.TCLGA_EXTRAS }}/include --with-dyncall'
 
     - name: Build with libffi extension
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v3
+      uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}

@@ -31,14 +31,16 @@ on:
           - '["windows-2022", "windows-2025", "windows-11-arm"]'
         default: '["windows-2022", "windows-11-arm"]'
       target-architectures:
-        description: 'x86 and/or x64'
+        description: 'x86, x64 and/or arm64'
         required: false
         type: choice
         options:
           - '["x64"]'
           - '["x86"]'
           - '["x64", "x86"]'
-        default: '["x64", "x86"]'
+          - '["arm64"]'
+          - '["x64", "x86", "arm64"]'
+        default: '["x64", "x86", "arm64"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
         required: false
@@ -58,16 +60,33 @@ on:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         runner-os: ${{ fromJSON(github.event.inputs.runners) }}
         tcl-tag: ${{ fromJSON(github.event.inputs.tcl-tags) }}
         target-arch: ${{ fromJSON(github.event.inputs.target-architectures) }}
+        exclude:
+          # arm64 is built natively, only on the ARM runner
+          - runner-os: windows-latest
+            target-arch: arm64
+          - runner-os: windows-2022
+            target-arch: arm64
+          - runner-os: windows-2025
+            target-arch: arm64
+          # x86 and x64 are covered by the Intel/AMD runners
+          - runner-os: windows-11-arm
+            target-arch: x86
+          - runner-os: windows-11-arm
+            target-arch: x64
+          # This Tcl release cannot build for ARM64
+          - tcl-tag: core-8-6-10
+            target-arch: arm64
     runs-on: ${{ matrix.runner-os }}
     steps:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v3
+      uses: apnadkarni/tcl-setup@v3-dev
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
         target-arch: ${{ matrix.target-arch }}
@@ -82,10 +101,10 @@ jobs:
     - name: Cache dyncall
       if: inputs.with-dyncall
       id: dyncall-msvc-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: C:/dyncall/msvc/${{ matrix.target-arch }}
-        key: ${{ runner.os }}-${{ matrix.os}}-dyncall-msvc-${{ matrix.target-arch }}
+        key: ${{ runner.os }}-${{ matrix.runner-os }}-dyncall-msvc-${{ matrix.target-arch }}
 
     - name: Install dyncall
       if: inputs.with-dyncall && steps.dyncall-msvc-cache.outputs.cache-hit != 'true'
@@ -103,20 +122,20 @@ jobs:
 
     - name: Make with libffi
       if: inputs.with-libffi
-      uses: apnadkarni/tcl-build-extension@v3
+      uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         toolchain: 'vc'
         run-tests: ${{ inputs.run-tests }}
-        make-opts: "INSTALLDIR=${{ env.TCLDIR }} EXTDIR=%VCPKG_INSTALLATION_ROOT%\\installed\\${{ matrix.target-arch }}-windows-static-md"
-        test-opts: "INSTALLDIR=${{ env.TCLDIR }} EXTDIR=%VCPKG_INSTALLATION_ROOT%\\installed\\${{ matrix.target-arch }}-windows-static-md"
+        make-opts: "EXTDIR=%VCPKG_INSTALLATION_ROOT%\\installed\\${{ matrix.target-arch }}-windows-static-md"
+        test-opts: "EXTDIR=%VCPKG_INSTALLATION_ROOT%\\installed\\${{ matrix.target-arch }}-windows-static-md"
 
     - name: Make with dyncall
       if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v3
+      uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         toolchain: 'vc'
         run-tests: ${{ inputs.run-tests }}
-        make-opts: "OPTS=dyncall INSTALLDIR=${{ env.TCLDIR }} EXTDIR=c:\\dyncall\\msvc\\${{ matrix.target-arch }}"
-        test-opts: "OPTS=dyncall INSTALLDIR=${{ env.TCLDIR }} EXTDIR=c:\\dyncall\\msvc\\${{ matrix.target-arch }}"
+        make-opts: "OPTS=dyncall EXTDIR=c:\\dyncall\\msvc\\${{ matrix.target-arch }}"
+        test-opts: "OPTS=dyncall EXTDIR=c:\\dyncall\\msvc\\${{ matrix.target-arch }}"
 
 
