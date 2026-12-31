@@ -82,18 +82,20 @@ static CffiLoadHandle CffiGetCRTHandle(Tcl_Interp *ip, Tcl_Obj **crtPathObjP)
 #ifdef _WIN32
 
     HMODULE h;
-    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
+    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS
                                | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                            (const char *)&_fmode,
                            &h)) {
-        WCHAR path[MAX_PATH];
-        DWORD dw = GetModuleFileNameW(h, path, MAX_PATH);
-        if (dw == 0 || dw == MAX_PATH) {
-            /* failed or truncated */
-            return NULL;
-        }
-        pathObj = Tclh_ObjFromWinChars(NULL, path, dw);
+        Tcl_SetResult(ip, "Could not retrieve module handle.", TCL_STATIC);
+        return NULL;
     }
+    WCHAR path[MAX_PATH];
+    DWORD dw = GetModuleFileNameW(h, path, MAX_PATH);
+    if (dw == 0 || dw == MAX_PATH) {
+        Tcl_SetResult(ip, "Could not retrieve module path.", TCL_STATIC);
+        return NULL;
+    }
+    pathObj = Tclh_ObjFromWinChars(NULL, path, dw);
 
 #elif defined(HAVE_DLFCN_H) && defined(HAVE_DL_INFO_DLI_FNAME)
 
@@ -106,7 +108,8 @@ static CffiLoadHandle CffiGetCRTHandle(Tcl_Interp *ip, Tcl_Obj **crtPathObjP)
 #else
 
     Tcl_SetResult(ip,
-                  "C runtime library access not implemented on this platform.");
+                  "C runtime library access not implemented on this platform.",
+                  TCL_STATIC);
     return NULL;
 
 #endif
@@ -117,8 +120,7 @@ static CffiLoadHandle CffiGetCRTHandle(Tcl_Interp *ip, Tcl_Obj **crtPathObjP)
         *crtPathObjP = pathObj;
         return dlH;
     } else {
-        if (pathObj)
-            Tcl_DecrRefCount(pathObj);
+        Tcl_DecrRefCount(pathObj);
         return NULL;
     }
 

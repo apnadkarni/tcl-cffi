@@ -105,7 +105,8 @@ namespace eval ${NS}::test {
 
     test dump-error-0 {non-binary data} -body {
         cffi::dump A\u0301\B
-    } -result {expected code point values below 0xff but value at byte offset 1 was 0x301} -returnCodes error
+	# Error message depends on Tcl version
+    } -result {expected code point values|expected byte sequence} -match regexp -returnCodes error
 
     # Test radixes
     variable radix

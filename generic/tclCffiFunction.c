@@ -1149,7 +1149,6 @@ CffiArgPostProcess(CffiCall *callP, int arg_index, Tcl_Obj **resultObjP)
         }
         else {
             /* Array of integers */
-            Tcl_Obj **elemObjs;
             Tcl_Size nelems;
 
             /* Note on error, keep the original value */
