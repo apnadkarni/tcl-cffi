@@ -10,15 +10,12 @@ on:
         options:
           - '["core-9-0-0"]'
           - '["core-9-0-5"]'
-          - '["core-8-6-10"]'
-          - '["core-8-6-19"]'
           - '["main"]'
-          - '["core-8-6-branch"]'
           - '["core-9-0-branch"]'
           - '["core-9-1-branch"]'
-          - '["core-8-6-10", "core-9-0-0", "core-9-1-0"]'
-          - '["core-8-6-10", "core-8-6-19", "core-9-0-0", "core-9-0-5", "core-9-1-0"]'
-        default: '["core-8-6-10", "core-9-0-0"]'
+          - '["core-9-0-0", "core-9-1-0"]'
+          - '["core-9-0-0", "core-9-0-5", "core-9-1-0"]'
+        default: '["core-9-0-0"]'
       runners:  # User input for selecting OS
         description: 'OS version'
         required: true
@@ -29,9 +26,7 @@ on:
           - '["windows-2025"]'
           - '["windows-2022", "windows-2025"]'
           - '["windows-11-arm"]'
-          - '["windows-latest", "windows-11-arm"]'
-          - '["windows-2022", "windows-2025", "windows-11-arm"]'
-        default: '["windows-latest", "windows-11-arm"]'
+        default: '["windows-latest"]'
       msystems:
         description: 'MSYS2 environment(s)'
         required: false
@@ -41,9 +36,8 @@ on:
           - '["ucrt64"]'
           - '["clang64"]'
           - '["clangarm64"]'
-          - '["ucrt64", "clangarm64"]'
-          - '["mingw64", "ucrt64", "clang64", "clangarm64"]'
-        default: '["mingw64", "ucrt64", "clang64", "clangarm64"]'
+          - '["ucrt64", "clang64"]'
+        default: '["ucrt64"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
         required: false
@@ -85,7 +79,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v3-dev
+      uses: apnadkarni/tcl-setup@v4
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
         toolchain: 'msys2'
@@ -96,7 +90,7 @@ jobs:
         pacman --sync --refresh --needed --noconfirm  ${MINGW_PACKAGE_PREFIX}-libffi
 
     - name: Build with libffi extension
-      uses: apnadkarni/tcl-build-extension@v3-dev
+      uses: apnadkarni/tcl-build-extension@v4
       with:
         toolchain: 'msys2'
         build-subdir: 'build-with-libffi'

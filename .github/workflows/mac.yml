@@ -10,15 +10,12 @@ on:
         options:
           - '["core-9-0-0"]'
           - '["core-9-0-5"]'
-          - '["core-8-6-10"]'
-          - '["core-8-6-19"]'
           - '["main"]'
-          - '["core-8-6-branch"]'
           - '["core-9-0-branch"]'
           - '["core-9-1-branch"]'
-          - '["core-8-6-10", "core-9-0-0", "core-9-1-0"]'
-          - '["core-8-6-10", "core-8-6-19", "core-9-0-0", "core-9-0-5", "core-9-1-0"]'
-        default: '["core-8-6-10", "core-9-0-0"]'
+          - '["core-9-0-0", "core-9-1-0"]'
+          - '["core-9-0-0", "core-9-0-5", "core-9-1-0"]'
+        default: '["core-9-0-0"]'
       runners:  # User input for selecting OS
         description: 'OS version'
         required: true
@@ -54,7 +51,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v3-dev
+      uses: apnadkarni/tcl-setup@v4
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
 
@@ -63,7 +60,7 @@ jobs:
         brew install libffi || true
 
     - name: Build with libffi extension
-      uses: apnadkarni/tcl-build-extension@v3-dev
+      uses: apnadkarni/tcl-build-extension@v4
       with:
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}

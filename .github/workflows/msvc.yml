@@ -10,15 +10,12 @@ on:
         options:
           - '["core-9-0-0"]'
           - '["core-9-0-5"]'
-          - '["core-8-6-10"]'
-          - '["core-8-6-19"]'
           - '["main"]'
-          - '["core-8-6-branch"]'
           - '["core-9-0-branch"]'
           - '["core-9-1-branch"]'
-          - '["core-8-6-10", "core-9-0-0", "core-9-1-0"]'
-          - '["core-8-6-10", "core-8-6-19", "core-9-0-0", "core-9-0-5", "core-9-1-0"]'
-        default: '["core-8-6-10", "core-9-0-0"]'
+          - '["core-9-0-0", "core-9-1-0"]'
+          - '["core-9-0-0", "core-9-0-5", "core-9-1-0"]'
+        default: '["core-9-0-0"]'
       runners:  # User input for selecting OS
         description: 'OS version'
         required: true
@@ -28,8 +25,7 @@ on:
           - '["windows-2022"]'
           - '["windows-2025"]'
           - '["windows-11-arm"]'
-          - '["windows-2022", "windows-2025", "windows-11-arm"]'
-        default: '["windows-2022", "windows-11-arm"]'
+        default: '["windows-latest"]'
       target-architectures:
         description: 'x86, x64 and/or arm64'
         required: false
@@ -39,8 +35,7 @@ on:
           - '["x86"]'
           - '["x64", "x86"]'
           - '["arm64"]'
-          - '["x64", "x86", "arm64"]'
-        default: '["x64", "x86", "arm64"]'
+        default: '["x64"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
         required: false
@@ -76,7 +71,7 @@ jobs:
 
     - name: Setup Tcl
       id: tcl-setup-step
-      uses: apnadkarni/tcl-setup@v3-dev
+      uses: apnadkarni/tcl-setup@v4
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
         target-arch: ${{ matrix.target-arch }}
@@ -88,7 +83,7 @@ jobs:
         %VCPKG_INSTALLATION_ROOT%\vcpkg install libffi:${{ matrix.target-arch }}-windows-static-md
 
     - name: Make with libffi
-      uses: apnadkarni/tcl-build-extension@v3-dev
+      uses: apnadkarni/tcl-build-extension@v4
       with:
         toolchain: 'vc'
         run-tests: ${{ inputs.run-tests }}
