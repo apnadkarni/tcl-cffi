@@ -391,20 +391,22 @@ dist: dist-clean $(srcdir)/manifest.uuid
 	    $(srcdir)/pkgIndex.tcl.in \
 	    $(DIST_DIR)/
 
-	list='generic tcl tests win'; \
+	list='doc/man/man3 generic tcl tclh/include tests win'; \
 	for p in $$list; do \
 	    if test -d $(srcdir)/$$p ; then \
 		$(INSTALL_DATA_DIR) $(DIST_DIR)/$$p; \
-		$(DIST_INSTALL_DATA) $(srcdir)/$$p/* $(DIST_DIR)/$$p/; \
+		for f in $(srcdir)/$$p/*; do \
+		    if [ -f "$$f" ]; then $(DIST_INSTALL_DATA) "$$f" $(DIST_DIR)/$$p/ || exit 1; fi \
+		done \
 	    fi; \
 	done
 
 	$(INSTALL_DATA_DIR) $(DIST_DIR)/tools
 	$(DIST_INSTALL_DATA) $(srcdir)/tools/file2c.tcl $(DIST_DIR)/tools
-	$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh
-	$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh/include
-	$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.h $(DIST_DIR)/tclh/include/
-	$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.c $(DIST_DIR)/tclh/include/
+#$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh
+#$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh/include
+#$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.h $(DIST_DIR)/tclh/include/
+#$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.c $(DIST_DIR)/tclh/include/
 
 	(cd $(DIST_ROOT); $(COMPRESS);)
 
