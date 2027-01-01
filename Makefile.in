@@ -361,6 +361,7 @@ tclCffiUuid.h: $(srcdir)/manifest.uuid
 COMPRESS	= tar zcvf $(PKG_DIR).tar.gz $(PKG_DIR)
 DIST_ROOT	= /tmp/dist
 DIST_DIR	= $(DIST_ROOT)/$(PKG_DIR)
+ZIPDIST		= zip -r $(PKG_DIR).zip $(PKG_DIR)
 
 DIST_INSTALL_DATA	= CPPROG='cp -p' $(INSTALL) -m 644
 DIST_INSTALL_SCRIPT	= CPPROG='cp -p' $(INSTALL) -m 755
@@ -391,6 +392,9 @@ dist: dist-clean $(srcdir)/manifest.uuid
 	    $(srcdir)/pkgIndex.tcl.in \
 	    $(DIST_DIR)/
 
+	# We copy individual files, not directories because cp -p
+	# exits with code 1 if there are subdirectories and -r is
+	# not passed, thereby causing the make to abort.
 	list='doc/man/man3 generic tcl tclh/include tests win'; \
 	for p in $$list; do \
 	    if test -d $(srcdir)/$$p ; then \
@@ -403,12 +407,13 @@ dist: dist-clean $(srcdir)/manifest.uuid
 
 	$(INSTALL_DATA_DIR) $(DIST_DIR)/tools
 	$(DIST_INSTALL_DATA) $(srcdir)/tools/file2c.tcl $(DIST_DIR)/tools
-#$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh
-#$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh/include
-#$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.h $(DIST_DIR)/tclh/include/
-#$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.c $(DIST_DIR)/tclh/include/
 
+	# Ensure appropriate line endings irrespective of where repository
+	# was checked out.
+	find $(DIST_ROOT) -type f ! -name '*.bat' ! -name '*.cmd' -exec dos2unix -k {} +
 	(cd $(DIST_ROOT); $(COMPRESS);)
+	find $(DIST_ROOT) -type f ! -name 'Makefile.in' ! -name 'configure*' ! -name '*.m4' ! -name '*.sh' -exec unix2dos -k {} +
+	(cd $(DIST_ROOT); $(ZIPDIST);)
 
 #========================================================================
 # End of user-definable section
