@@ -1162,6 +1162,7 @@ Tcl_ObjCmdProc CffiUnionInstanceCmd;
 
 Tcl_ObjCmdProc CffiAliasObjCmd;
 Tcl_ObjCmdProc CffiArenaObjCmd;
+Tcl_ObjCmdProc CffiBuildInfoObjCmd;
 Tcl_ObjCmdProc CffiDyncallSymbolsObjCmd;
 Tcl_ObjCmdProc CffiEnumObjCmd;
 Tcl_ObjCmdProc CffiImportObjCmd;

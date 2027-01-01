@@ -15,6 +15,16 @@ namespace eval $NS {
         ````
     }
 
+    proc build-info {arg} {
+        # Retrieves information about how the extension build environment.
+        #
+        # See the Tcl `build-info` documentation for the arguments and
+        # format of the result.
+        #
+        # Returns a string describing the extension build configuration or
+        # a specific field thereof.
+    }
+
     proc call {fnptr args} {
         # Invokes a C function through a function pointer.
         #  fnptr - A pointer value tagged with a

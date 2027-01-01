@@ -19,6 +19,8 @@ namespace eval {Version history} {
         - New command [::cffi::dump] to format binary strings in human-readable
         form.
 
+        - New command [::cffi::build-info] to parallel Tcl `tcl::build-info`.
+
         - Commands `help functions` and `help stdcalls` removed. Use [::cffi::rtti]
         instead. The content of returned by other `help` commands has changed.
         *Incompatibility*.

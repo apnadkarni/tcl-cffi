@@ -412,6 +412,8 @@ Cffi_Init(Tcl_Interp *ip)
         ip, CFFI_NAMESPACE "::dump", CffiScriptCmd, NULL, NULL);
     Tcl_CreateObjCommand(
         ip, CFFI_NAMESPACE "::import", CffiImportObjCmd, ipCtxP, NULL);
+    Tcl_CreateObjCommand(
+        ip, CFFI_NAMESPACE "::build-info", CffiBuildInfoObjCmd, ipCtxP, NULL);
 
     Tcl_CallWhenDeleted(ip, CffiFinit, ipCtxP);
 

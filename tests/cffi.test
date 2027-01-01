@@ -7,11 +7,12 @@ source [file join [file dirname [info script]] common.tcl]
 
 namespace eval ${NS}::test {
     variable type
+    variable expected_version 3.0.0
 
     # version
     test version-0 {Version check} -body {
         uplevel #0 package require cffi
-    } -result 2.1.0
+    } -result $expected_version
 
     # pkgconfig
     test pkgconfig-list-0 {pkgconfig list} -body {
@@ -62,6 +63,15 @@ namespace eval ${NS}::test {
     } -result ""
 
     ###
+
+    test build-info-0 {build-info no args} -body {
+        cffi::build-info
+    } -result $expected_version* -match glob
+
+    test build-info-1 {build-info version} -body {
+        cffi::build-info version
+    } -result $expected_version
+
 }
 
 ::tcltest::cleanupTests

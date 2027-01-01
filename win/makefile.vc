@@ -82,6 +82,7 @@ PRJ_OBJS = \
 	$(TMP_DIR)\tclCffi.obj \
 	$(TMP_DIR)\tclCffiAlias.obj \
 	$(TMP_DIR)\tclCffiArena.obj \
+	$(TMP_DIR)\tclCffiBuildInfo.obj \
 	$(TMP_DIR)\tclCffiCallback.obj \
 	$(TMP_DIR)\tclCffiEnum.obj \
 	$(TMP_DIR)\tclCffiFunction.obj \
@@ -150,6 +151,25 @@ DISABLE_TARGET_install = 1
 
 pkgindex: default-pkgindex-tea
 
+# Use manifest file which defines commit id for build-info command. If
+# within a git repository, use that, else the one at the top of the repository.
+$(TMP_DIR)\manifest.uuid:
+!IF EXIST($(ROOT)\.git)
+	@echo puts -nonewline git- | "$(TCLSH)" >$(TMP_DIR)\manifest.uuid
+	@git describe --always --dirty --abbrev=12 >>$(TMP_DIR)\manifest.uuid || echo git-unknown >$(TMP_DIR)\manifest.uuid
+!ELSE
+!IF EXIST($(ROOT)\manifest.uuid)
+	@copy "$(ROOT)\manifest.uuid" "$(TMP_DIR)\manifest.uuid"
+!ELSE
+	@echo unknown >$(TMP_DIR)\manifest.uuid
+!ENDIF
+!ENDIF
+
+$(TMP_DIR)\tclCffiUuid.h: $(TMP_DIR)\manifest.uuid
+	@echo #define CFFI_VERSION_UUID \> $(TMP_DIR)\tclCffiUuid.h
+	@type $(TMP_DIR)\manifest.uuid >> $(TMP_DIR)\tclCffiUuid.h
+	@echo:>>$(TMP_DIR)\tclCffiUuid.h
+
 install: $(PRJLIB)
 	@echo Installing to '$(SCRIPT_INSTALL_DIR)'
 	@if not exist "$(SCRIPT_INSTALL_DIR)" mkdir "$(SCRIPT_INSTALL_DIR)"
@@ -175,3 +195,6 @@ $(PRJ_TEST_OBJS): $(HEADERS)
 # loaded outside of the Tcl infrastructure.
 $(PRJ_TEST_DLL): $(PRJ_TEST_OBJS)
 	$(link32) $(dlllflags) ucrt.lib -out:$@ $**
+
+# Explicit dependency rules
+$(GENERICDIR)\tclCffiBuildInfo.c : $(TMP_DIR)\tclCffiUuid.h

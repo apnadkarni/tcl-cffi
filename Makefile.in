@@ -169,7 +169,7 @@ DEFS		= @DEFS@ $(PKG_CFLAGS)
 
 # Move pkgIndex.tcl to 'BINARIES' var if it is generated in the Makefile
 CONFIG_CLEAN_FILES = Makefile pkgIndex.tcl
-CLEANFILES	= @CLEANFILES@ tclCffiScripts.*
+CLEANFILES	= @CLEANFILES@ tclCffiScripts.* tclCffiUuid.h
 
 CPPFLAGS	= @CPPFLAGS@
 LIBS		= @PKG_LIBS@ @LIBS@ $(TCL_TOMMATH_LIB)
@@ -329,11 +329,28 @@ VPATH = $(srcdir):$(srcdir)/generic:$(srcdir)/unix:$(srcdir)/win:$(srcdir)/macos
 .c.@OBJEXT@:
 	$(COMPILE) -c `@CYGPATH@ $<` -o $@
 
-$(srcdir)/generic/tclCffi.c: tclCffiScripts.c
+tclCffi.$(OBJEXT): tclCffiScripts.h
 tclCffiScripts.$(OBJEXT): tclCffiScripts.c
 	$(COMPILE) -c `@CYGPATH@ $<` -o $@
-tclCffiScripts.c: $(srcdir)/tcl/cffi.tcl
-	$(TCLSH) $(srcdir)/tools/file2c.tcl -t -f -h tclCffiScripts.h -o `@CYGPATH@ $@` `@CYGPATH@ $<`
+
+tclCffiScripts.stamp: $(srcdir)/tcl/cffi.tcl $(srcdir)/tools/file2c.tcl
+	$(TCLSH) $(srcdir)/tools/file2c.tcl -t -f -h tclCffiScripts.h -o tclCffiScripts.c `echo $<`
+	touch $@
+
+tclCffiScripts.c tclCffiScripts.h: tclCffiScripts.stamp
+	@test -f $@ || { rm -f tclCffiScripts.stamp; $(MAKE) tclCffiScripts.stamp; }
+
+tclCffiBuildInfo.@OBJEXT@: tclCffiUuid.h
+
+$(srcdir)/manifest.uuid:
+	printf "git-" >$(srcdir)/manifest.uuid
+	(cd $(srcdir); git describe --always --dirty --abbrev=12 >>manifest.uuid || \
+	    printf "unknown" >manifest.uuid)
+
+tclCffiUuid.h: $(srcdir)/manifest.uuid
+	echo "#define CFFI_VERSION_UUID \\" >$@
+	cat $(srcdir)/manifest.uuid >>$@
+	echo "" >>$@
 
 #========================================================================
 # Distribution creation
@@ -351,7 +368,7 @@ DIST_INSTALL_SCRIPT	= CPPROG='cp -p' $(INSTALL) -m 755
 dist-clean:
 	rm -rf $(DIST_DIR) $(DIST_ROOT)/$(PKG_DIR).tar.*
 
-dist: dist-clean
+dist: dist-clean $(srcdir)/manifest.uuid
 	$(INSTALL_DATA_DIR) $(DIST_DIR)
 
 	# TEA files
@@ -370,16 +387,24 @@ dist: dist-clean
 	    $(srcdir)/LICENSE \
 	    $(srcdir)/README.md \
 	    $(srcdir)/BUILD.md \
+	    $(srcdir)/manifest.uuid \
 	    $(srcdir)/pkgIndex.tcl.in \
 	    $(DIST_DIR)/
 
-	list='demos doc generic library mac tests unix win'; \
+	list='generic tcl tests win'; \
 	for p in $$list; do \
 	    if test -d $(srcdir)/$$p ; then \
 		$(INSTALL_DATA_DIR) $(DIST_DIR)/$$p; \
 		$(DIST_INSTALL_DATA) $(srcdir)/$$p/* $(DIST_DIR)/$$p/; \
 	    fi; \
 	done
+
+	$(INSTALL_DATA_DIR) $(DIST_DIR)/tools
+	$(DIST_INSTALL_DATA) $(srcdir)/tools/file2c.tcl $(DIST_DIR)/tools
+	$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh
+	$(INSTALL_DATA_DIR) $(DIST_DIR)/tclh/include
+	$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.h $(DIST_DIR)/tclh/include/
+	$(DIST_INSTALL_DATA) $(srcdir)/tclh/include/*.c $(DIST_DIR)/tclh/include/
 
 	(cd $(DIST_ROOT); $(COMPRESS);)
 
