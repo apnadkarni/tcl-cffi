@@ -1,7 +1,7 @@
 '\"
 '\" '\" Copyright (c) Ashok P\&. Nadkarni
 '\"
-.TH "cffi" 3tcl 2\&.1\&.0 "cffi" "Tcl CFFI package"
+.TH "cffi" 3tcl 3\&.0\&.0 "cffi" "Tcl CFFI package"
 .SH NAME
 cffi - Commands in namespace cffi
 .SH SYNOPSIS
@@ -33,6 +33,8 @@ cffi - Commands in namespace cffi
 .br
 \fBarena pushframe\fP \fIsize ?tag?\fP
 .br
+\fBbuild-info\fP \fIarg\fP
+.br
 \fBcall\fP \fIfnptr ?args?\fP
 .br
 \fBcallback\fP \fIsubcommand \&.\&.\&.\fP
@@ -40,6 +42,8 @@ cffi - Commands in namespace cffi
 \fBcallback free\fP \fIcb\fP
 .br
 \fBcallback new\fP \fIprotoname cmdprefix error_value\fP
+.br
+\fBdump\fP \fIbytes ?args?\fP
 .br
 \fBenum\fP \fIsubcommand \&.\&.\&.\fP
 .br
@@ -77,9 +81,15 @@ cffi - Commands in namespace cffi
 .br
 \fBhelp function\fP \fINAME\fP
 .br
+\fBhelp interface\fP \fINAME\fP
+.br
 \fBhelp struct\fP \fINAME\fP
 .br
 \fBhelp union\fP \fINAME\fP
+.br
+\fBimport\fP \fIsubcommand \&.\&.\&.\fP
+.br
+\fBimport import\fP \fIdefinition_set\fP
 .br
 \fBlimits\fP \fItype\fP
 .br
@@ -192,6 +202,10 @@ cffi - Commands in namespace cffi
 \fBrtti function\fP \fINAME\fP
 .br
 \fBrtti functions\fP \fI?PATTERN?\fP
+.br
+\fBrtti interface\fP \fINAME\fP
+.br
+\fBrtti interfaces\fP \fI?PATTERN?\fP
 .br
 \fBrtti prototypes\fP \fI?PATTERN?\fP
 .br
@@ -351,7 +365,7 @@ Deletes aliases matching a pattern\&.
 Lists aliases\&.
 .TP
 \fIload\fP
-Loads predefined type aliases\&.
+Loads predefined aliases\&.
 .RE
 .PP
 Refer to the documentation of each subcommand for details\&.
@@ -497,7 +511,7 @@ Returns list of alias names\&.
 \fBalias load\fR (::cffi)
 .RE
 .PP
-Loads predefined type aliases\&.
+Loads predefined aliases\&.
 .RS 4n
 \fBalias load\fP \fIalias_set\fP
 .br
@@ -507,35 +521,12 @@ Loads predefined type aliases\&.
 .RS 4n
 .TP
 alias_set
-The alias set to load\&.
+The alias set to load, C, posix or win32
 .RE
 .PP
 \fBDescription\fR
 .PP
-The aliases are loaded into the ::cffi::c scope\&. Since this scope
-is also searched when looking up aliases, the aliases defined by
-this command is available in all namespace without explicit
-qualification\&.
-.PP
-The possible values of \fI$alias_set\fP are C, win32 (Windows only),
-or posix (platform dependent)\&.
-.PP
-The C predefined alias set includes _Bool, bool,
-int8_t uint8_t int16_t uint16_t int32_t
-uint32_t int64_t uint64_t size_t ptrdiff_t ssize_t
-.PP
-The win32 predefined alias set includes BOOL BOOLEAN BYTE
-CHAR DWORD DWORDLONG DWORD_PTR HALF_PTR HANDLE INT
-INT_PTR LONG LONGLONG LONG_PTR LPARAM LPVOID
-LRESULT SHORT SIZE_T SSIZE_T UCHAR UINT
-UINT_PTR ULONG ULONGLONG ULONG_PTR USHORT WORD WPARAM
-.PP
-The posix alias set is platform dependent\&. In POSIX compliant
-environments, it includes blkcnt_t blksize_t clock_t
-dev_t fsblkcnt_t fsfilcnt_t gid_t id_t ino_t key_t
-mode_t nlink_t off_t pid_t size_t ssize_t suseconds_t
-time_t uid_t\&. On Windows, it only includes dev_t ino_t off_t
-time_t\&.
+This command is deprecated in favor of \fI::cffi::import\fP\&.
 .PP
 .RS -4n
 \fBarena\fR (::cffi)
@@ -702,6 +693,33 @@ Returns an empty string if not arguments were specified or a safe pointer\&.
 \fIarena allocate\fP, \fIarena popframe\fP
 .PP
 .RS -4n
+\fBbuild-info\fR (::cffi)
+.RE
+.PP
+Retrieves information about how the extension build environment\&.
+.RS 4n
+\fBbuild-info\fP \fIarg\fP
+.br
+.RE
+.PP
+\fBParameters\fR
+.RS 4n
+.TP
+arg
+Not documented\&.
+.RE
+.PP
+\fBDescription\fR
+.PP
+See the Tcl build-info documentation for the arguments and
+format of the result\&.
+.PP
+\fBReturn value\fR
+.PP
+Returns a string describing the extension build configuration or
+a specific field thereof\&.
+.PP
+.RS -4n
 \fBcall\fR (::cffi)
 .RE
 .PP
@@ -840,6 +858,56 @@ When no longer needed, the callback should be freed with the
 \fBReturn value\fR
 .PP
 Returns a callback function pointer that can be called from C native code\&.
+.PP
+.RS -4n
+\fBdump\fR (::cffi)
+.RE
+.PP
+Returns a human readable representation of a binary string\&.
+.RS 4n
+\fBdump\fP \fIbytes ?args?\fP
+.br
+.RE
+.PP
+\fBParameters\fR
+.RS 4n
+.TP
+bytes
+A Tcl binary string\&.
+.TP
+-ascii
+Insert lines showing characters for printable ASCII values in each byte\&. May only be specified if -radix is hex or -unit is 1\&.
+.TP
+-columns NUMCOLS
+Number of columns\&. If 0 or negative, the number of columns is computed based on other options and a terminal width of 80\&.
+.TP
+-count
+Number of bytes to process from bytes
+.TP
+-endian
+One of little, big or native (default) for multibyte representation\&.
+.TP
+-offsets
+Print offsets of starting byte on each line in hex\&.
+.TP
+-radix
+One of hex (default), octal or decimal
+.TP
+-start
+The starting index (default 0) into bytes to process\&.
+.TP
+-unit
+1, 2, 4 or 8 to display units of bytes, 16, 32 and 64-bit values\&.
+.RE
+.PP
+\fBDescription\fR
+.PP
+The return value is mean to be printed for human consumption\&. No assumption
+should be made about the exact format or layout\&.
+.PP
+\fBReturn value\fR
+.PP
+Returns a human readable representation of a binary string\&.
 .PP
 .RS -4n
 \fBenum\fR (::cffi)
@@ -1313,6 +1381,9 @@ Returns a string describing an \fIenum\fP definition\&.
 \fIfunction\fP
 Returns a string describing the syntax and parameter definitions for a CFFI wrapped function\&.
 .TP
+\fIinterface\fP
+Returns a string describing an \fIInterface\fP definition\&.
+.TP
 \fIstruct\fP
 Returns a string describing field types in a \fIStruct\fP\&.
 .TP
@@ -1336,7 +1407,7 @@ Returns a string describing an \fIalias\fP definition\&.
 .RS 4n
 .TP
 NAME
-Name of a \fIalias\fP
+Name of an \fIalias\fP
 .RE
 .PP
 \fBReturn value\fR
@@ -1357,7 +1428,7 @@ Returns a string describing an \fIenum\fP definition\&.
 .RS 4n
 .TP
 NAME
-Name of a \fIenum\fP
+Name of an \fIenum\fP
 .RE
 .PP
 \fBReturn value\fR
@@ -1386,6 +1457,27 @@ Name of a wrapped function\&.
 .PP
 Returns a string describing the syntax and parameter definitions
 for a CFFI wrapped function\&.
+.PP
+.RS -4n
+\fBhelp interface\fR (::cffi)
+.RE
+.PP
+Returns a string describing an \fIInterface\fP definition\&.
+.RS 4n
+\fBhelp interface\fP \fINAME\fP
+.br
+.RE
+.PP
+\fBParameters\fR
+.RS 4n
+.TP
+NAME
+Name of an \fIInterface\fP
+.RE
+.PP
+\fBReturn value\fR
+.PP
+Returns a string describing an \fIInterface\fP definition\&.
 .PP
 .RS -4n
 \fBhelp struct\fR (::cffi)
@@ -1422,12 +1514,94 @@ Returns a string describing field types in a \fIUnion\fP\&.
 .RS 4n
 .TP
 NAME
-Name of a \fIUnion\fP
+Name of an \fIUnion\fP
 .RE
 .PP
 \fBReturn value\fR
 .PP
 Returns a string describing field types in a \fIUnion\fP\&.
+.PP
+.RS -4n
+\fBimport\fR (::cffi)
+.RE
+.PP
+A
+command
+ensemble\&.
+.RS 4n
+\fBimport\fP \fIsubcommand \&.\&.\&.\fP
+.br
+.RE
+.PP
+\fBDescription\fR
+.PP
+The ensemble supports the following subcommands:
+.RS 4n
+.TP
+\fIimport\fP
+Loads the named set of CFFI definitions\&.
+.RE
+.PP
+Refer to the documentation of each subcommand for details\&.
+.PP
+.RS -4n
+\fBimport import\fR (::cffi)
+.RE
+.PP
+Loads the named set of CFFI definitions
+.RS 4n
+\fBimport import\fP \fIdefinition_set\fP
+.br
+.RE
+.PP
+\fBParameters\fR
+.RS 4n
+.TP
+definition_set
+Identifies the set of CFFI definitions to load\&.
+.RE
+.PP
+\fBDescription\fR
+.PP
+The definitions are loaded into the ::cffi::c scope\&. Since this scope
+is also searched when looking up aliases, the aliases defined by
+this command is available in all namespace without explicit
+qualification\&.
+.PP
+The possible values of \fI$definition_set\fP are C, win32 (Windows only),
+or posix (platform dependent)\&.
+.PP
+The C definition set includes aliases _Bool, bool,
+int8_t uint8_t int16_t uint16_t int32_t
+uint32_t int64_t uint64_t size_t ptrdiff_t ssize_t
+.PP
+The win32 definition set includes aliases BOOL BOOLEAN BYTE
+CHAR DWORD DWORDLONG DWORD_PTR HALF_PTR HANDLE INT
+INT_PTR LONG LONGLONG LONG_PTR LPARAM LPVOID
+LRESULT SHORT SIZE_T SSIZE_T UCHAR UINT
+UINT_PTR ULONG ULONGLONG ULONG_PTR USHORT WORD WPARAM
+.PP
+The posix definition set is platform dependent\&. In POSIX compliant
+environments, it includes aliases blkcnt_t blksize_t clock_t
+dev_t fsblkcnt_t fsfilcnt_t gid_t id_t ino_t key_t
+mode_t nlink_t off_t pid_t size_t ssize_t suseconds_t
+time_t uid_t\&. On Windows, it only includes dev_t ino_t off_t
+time_t\&.
+.PP
+Additionally, on non-Windows platforms, the posix definition set
+defines \fIStruct\fP instances stat and dirent\&. These include most of
+the fields defined by POSIX with some platform-specific differences\&.
+Further, since POSIX does not define the types and order of their
+fields, and does not prohibit additional fields, these definitions are
+constructed at runtime with dummy padd fields inserted as necessary\&.
+.PP
+The stat definition includes the fields st_dev, st_ino,
+st_nlink, st_mode, st_uid, st_gid, st_rdev, st_size,
+st_blksize and st_blocks\&. On systems other than OS X, it includes
+st_atim\&.tv_sec, st_atim\&.tv_nsec, st_mtim\&.tv_sec,
+st_mtim\&.tv_nsec and st_ctim\&.tv_sec, st_ctim\&.tv_nsec\&. On OSX
+they are named as st_atimespec etc\&. following their naming on
+that system\&.
 .PP
 .RS -4n
 \fBlimits\fR (::cffi)
@@ -2237,7 +2411,7 @@ The following keys are supported\&.
 .RS 4n
 .TP
 backend
-Returns libffi or dyncall indicating the backend FFI library in use\&.
+Returns backend FFI library in use\&.
 .TP
 version
 The package version\&.
@@ -3045,10 +3219,16 @@ Returns a dictionary with the metadata of an \fIenum\fP definition\&.
 Returns a list of \fIenum\fP names matching the pattern PATTERN\&.
 .TP
 \fIfunction\fP
-Returns a dictionary with the metadata of a function definition\&.
+Returns a dictionary with the metadata of a function or interface method definition\&.
 .TP
 \fIfunctions\fP
 Returns a list of CFFI-wrapped functions matching the pattern PATTERN\&.
+.TP
+\fIinterface\fP
+Returns a dictionary with the metadata of a \fIInterface\fP definition\&.
+.TP
+\fIinterfaces\fP
+Returns a list of \fIInterface\fP names matching the pattern PATTERN\&.
 .TP
 \fIprototypes\fP
 Returns a list of \fIprototype\fP names matching the pattern PATTERN\&.
@@ -3200,7 +3380,8 @@ Returns a list of \fIenum\fP names matching the pattern PATTERN\&.
 \fBrtti function\fR (::cffi)
 .RE
 .PP
-Returns a dictionary with the metadata of a function definition\&.
+Returns a dictionary with the metadata of a function or interface
+method definition\&.
 .RS 4n
 \fBrtti function\fP \fINAME\fP
 .br
@@ -3210,7 +3391,7 @@ Returns a dictionary with the metadata of a function definition\&.
 .RS 4n
 .TP
 NAME
-Name of a wrapped function\&. This resolved in the context of the caller\&.
+Name of a wrapped function or method\&. This resolved in the context of the caller\&.
 .RE
 .PP
 \fBDescription\fR
@@ -3231,12 +3412,13 @@ Return
 The return type of the function (optional)
 .TP
 Type
-The string "function"
+The string "function" for function definitions or "method" for interface methods\&.
 .RE
 .PP
 \fBReturn value\fR
 .PP
-Returns a dictionary with the metadata of a function definition\&.
+Returns a dictionary with the metadata of a function or interface
+method definition\&.
 .PP
 .RS -4n
 \fBrtti functions\fR (::cffi)
@@ -3258,6 +3440,69 @@ Glob pattern to match\&. The pattern is resolved in the same manner as Tcl's inf
 \fBReturn value\fR
 .PP
 Returns a list of CFFI-wrapped functions matching the pattern PATTERN\&.
+.PP
+.RS -4n
+\fBrtti interface\fR (::cffi)
+.RE
+.PP
+Returns a dictionary with the metadata of a \fIInterface\fP definition\&.
+.RS 4n
+\fBrtti interface\fP \fINAME\fP
+.br
+.RE
+.PP
+\fBParameters\fR
+.RS 4n
+.TP
+NAME
+Name of the \fIInterface\fP\&. This is resolved in the context of the caller\&.
+.RE
+.PP
+\fBDescription\fR
+.PP
+The returned dictionary has the following keys\&.
+.RS 4n
+.TP
+Doc
+Documentation string for the interface if any (optional)\&.
+.TP
+Name
+Fully qualified name of the \fIInterface\fP
+.TP
+Methods
+List of alternating interface name and nested list of method names defined by that interface\&.
+.TP
+Super
+The inherited interface, if any (optional)
+.TP
+Type
+The string "interface"
+.RE
+.PP
+\fBReturn value\fR
+.PP
+Returns a dictionary with the metadata of a \fIInterface\fP definition\&.
+.PP
+.RS -4n
+\fBrtti interfaces\fR (::cffi)
+.RE
+.PP
+Returns a list of \fIInterface\fP names matching the pattern PATTERN\&.
+.RS 4n
+\fBrtti interfaces\fP \fI?PATTERN?\fP
+.br
+.RE
+.PP
+\fBParameters\fR
+.RS 4n
+.TP
+PATTERN
+Glob pattern to match\&. The pattern is resolved in the same manner as Tcl's info commands\&. Optional, default *\&.
+.RE
+.PP
+\fBReturn value\fR
+.PP
+Returns a list of \fIInterface\fP names matching the pattern PATTERN\&.
 .PP
 .RS -4n
 \fBrtti prototypes\fR (::cffi)
@@ -3682,7 +3927,7 @@ Defines an interface consisting of method definitions\&.
 .RS 4n
 .TP
 -document DOCSTRING
-Documentation string that can be retrieved with the \fIrtti\fP or \fIhelp\fP commands\&.
+Documentation string that can be retrieved with the \fIrtti\fP or \fIhelp\fP commands\&. This is ignored unless the ::cffi::enableDocs variable is true at interface definition time\&.
 .TP
 -id ID
 An id to be associated with the interface\&. This is for the caller's use and CFFI does not make any use of it\&. For COM, this can be used to associate the GUID or IID for the interface\&. Defaults to the empty string\&.
@@ -3731,7 +3976,7 @@ List of function definitions\&.
 The name of the method, if any, whose implicit pointer parameter should be annotated with dispose\&.
 .TP
 -documented
-Specifies each method definition has a documentation string element\&.
+Specifies each method definition has a documentation string element\&. This is ignored unless variable :cffi::enableDocs is set to true at definition time (default is false)\&.
 .RE
 .PP
 \fBDescription\fR
@@ -3749,6 +3994,7 @@ The \fI$methodlist\fP argument is a flat (not nested) list of function name,
 return type and parameter list in the same form as described for the
 \fI::cffi::Wrapper::function\fP method except that the first parameter
 in the C function, the pointer to the object, should not be included\&.
+.PP
 The -documented option indicates an additional element in each
 method definition\&. This should be the documentation string for the
 method\&.
@@ -3778,7 +4024,7 @@ List of function definitions\&.
 The name of the method, if any, whose implicit pointer parameter should be annotated with dispose\&.
 .TP
 -documented
-Specifies each method definition has a documentation string element\&.
+Specifies each method definition has a documentation string element\&. This is ignored unless variable :cffi::enableDocs is set to true at definition time (default is false)\&.
 .RE
 .PP
 \fBDescription\fR
@@ -3796,6 +4042,7 @@ The \fI$methodlist\fP argument is a flat (not nested) list of function name,
 return type and parameter list in the same form as described for the
 \fI::cffi::Wrapper::function\fP method except that the first parameter
 in the C function, the pointer to the object, should not be included\&.
+.PP
 The -documented option indicates an additional element in each
 method definition\&. This should be the documentation string for the
 method\&.
@@ -4771,7 +5018,7 @@ Wraps a shared library / DLL, loading it in the process\&.
 .RS 4n
 .TP
 path
-Path to the shared library\&.
+Path to the shared library\&. If value is C Runtime, it is interpreted as the C runtime library\&.
 .RE
 .PP
 \fBDescription\fR
@@ -4781,6 +5028,12 @@ specified as an absolute path\&. Otherwise, it is located in a
 system-specific manner involving operating system version, environment
 variables, registry settings (on Windows), phase of the moon etc\&.\&.
 This is not advisable for both reliability and security reasons\&.
+.PP
+When path is passed as C Runtime, the returned object wraps
+the C runtime library\&. On platforms where multiple runtimes may be
+loaded into the process, no assumption should be made about which
+specific runtime is bound, in particular memory allocators, file
+descriptors should not cross runtime boundaries\&.
 .PP
 When no longer needed, the object can be deleted in the usual manner
 (via rename to an empty string) or by invoking its destroy method\&.
@@ -4852,43 +5105,8 @@ parameters
 List of alternating parameter name and type definitions\&.
 .TP
 docstring
-Documentation string that can be retrieved with the \fIrtti\fP or \fIhelp\fP commands\&. Optional, default ""\&.
+Documentation string that can be retrieved with the \fIrtti\fP or \fIhelp\fP commands\&. This is ignored unless variable :cffi::enableDocs is set to true at definition time (default is false)\&. Optional, default ""\&.
 .RE
-.PP
-\fBDescription\fR
-.PP
-The command creates a Tcl command corresponding to a C function
-contained in the library\&. The function must be one that follows the
-default C calling convention (See \fICalling conventions\fP)\&.
-.PP
-The \fI$fnname\fP argument is a one or two element list, the first being the
-name of the C function and the second, if present, being the name of
-the corresponding Tcl command\&. The latter defaults to the former if
-unspecified\&. Unless fully qualified, the command is created in the
-namespace from which it is called\&.
-.PP
-The return type of the C function is specified through the \fI$fntype\fP
-argument which should be a \fItype declaration\fP\&.
-See \fIsyntax\fP\&.
-.PP
-The \fI$parameters\fP argument is a list of alternating parameter names and
-type declarations that describe the
-\fIparameters\fP of the C function\&. The parameter
-name is only used to construct error messages while the latter
-determines how arguments are converted and passed to the C function\&.
-See \fIsyntax\fP\&.
-.PP
-The return type as well as parameter type declarations may have
-annotations that control semantics and behavior with respect to
-how values are passed and converted between Tcl and C\&. See
-\fIFunctions\fP for details of these\&.
-.PP
-The command will raise an error if the function identified by
-\fI$cname\fP is not found in the loaded DLL\&.
-.PP
-\fBReturn value\fR
-.PP
-Returns the name of the created Tcl command\&.
 .PP
 .RS -4n
 \fBfunctions\fR (::cffi::Wrapper)
@@ -4907,7 +5125,7 @@ fnlist
 List of function definitions\&.
 .TP
 -documented
-Specifies each function definition has a documentation string element\&.
+Specifies each function definition has a documentation string element\&. This is ignored unless variable :cffi::enableDocs is set to true at definition time (default is false)\&.
 .TP
 -ignoremissing
 Do not raise an error if a function is not found\&.
@@ -4976,7 +5194,7 @@ parameters
 List of alternating parameter name and type definitions\&.
 .TP
 docstring
-Documentation string that can be retrieved with the \fIrtti\fP or \fIhelp\fP commands\&. Optional, default ""\&.
+Documentation string that can be retrieved with the \fIrtti\fP or \fIhelp\fP commands\&. This is ignored unless variable :cffi::enableDocs is set to true at definition time (default is false)\&. Optional, default ""\&.
 .RE
 .PP
 \fBDescription\fR
@@ -5012,7 +5230,7 @@ fnlist
 List of function definitions\&.
 .TP
 -documented
-Specifies each function definition has a documentation string element\&.
+Specifies each function definition has a documentation string element\&. This is ignored unless variable :cffi::enableDocs is set to true at definition time (default is false)\&.
 .TP
 -ignoremissing
 Do not raise an error if a function is not found\&.

@@ -18,7 +18,7 @@
 <body>
 <div class='ruff-layout'>
 <header class='ruff-layout-header ruff-hd'>
-<a style='text-decoration:none;' href='cffi.html'>Tcl CFFI package (v2.1.0)</a>
+<a style='text-decoration:none;' href='cffi.html'>Tcl CFFI package (v3.0.0)</a>
 
 
             <div id="ruffButtonBar">
@@ -27,37 +27,31 @@
             </div>
         </header><main class='ruff-layout-main ruff-bd'><h1 class='ruff'><a id='Getting started'></a>Getting started<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h1>
 <div style='clear:both;'></div>
-<p class='ruff'>This package implements a <em>foreign function interface</em> (FFI) for Tcl.</p>
 <h2 class='ruff'><a id='Overview'></a>Overview<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h2>
 <div style='clear:both;'></div>
-<p class='ruff'>A FFI provides the ability for Tcl to invoke, with some limitations, arbitrary functions from any dynamically linked shared library without having to write C code.</p>
-<p class='ruff'>Calling a C function from a shared library using <code>cffi</code> involves</p>
-<ul class='ruff'>
-<li>Loading the library into the process by instantiating a <a href="cffi-cffi.html#::cffi::Wrapper" title="::cffi::Wrapper" class='ruff_cmd'>::cffi::Wrapper</a> object.</li>
-<li>Defining commands that wrap the C functions of interest through method calls on the <a href="cffi-cffi.html#::cffi::Wrapper" title="Wrapper" class='ruff_cmd'>Wrapper</a> object.</li>
-<li>Invoking the wrapped commands as any other Tcl commands.</li>
-</ul>
+<p class='ruff'>The <code>cffi</code> package implements a <em>foreign function interface</em> (FFI) for Tcl. A FFI provides the ability for Tcl to invoke, with some limitations, arbitrary functions from any dynamically linked shared library without having to write C code.</p>
 <p class='ruff'>This page provides an introduction to the package. Details are described in</p>
 <table class='ruff_deflist'>
 <tr><td><nobr><a href="cffi-Concepts.html#::Concepts" title="Concepts" class='ruff_cmd'>Concepts</a></nobr></td><td>Describes CFFI functionality.</td></tr>
 <tr><td><nobr><a href="cffi-Cookbook.html#::Cookbook" title="Cookbook" class='ruff_cmd'>Cookbook</a></nobr></td><td>Provides recipes for converting C declarations to CFFI declarations.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a></nobr></td><td>Reference documentation for commands in the <code>::cffi</code> namespace.</td></tr>
 </table>
-<p class='ruff'>Some tutorial material is available at <a href="https://www.magicsplat.com/blog/tags/cffi/">magicsplat</a> and the <a href="https://github.com/apnadkarni/tcl-cffi/tree/main/examples">examples</a> directory in the repository.</p>
+<p class='ruff'>Some tutorial material is available in the <a href="https://www.magicsplat.com/blog/tags/cffi/">magicsplat blog</a> and the <a href="https://github.com/apnadkarni/tcl-cffi/tree/main/examples">examples</a> directory in the repository.</p>
 <h2 class='ruff'><a id='Downloads'></a>Downloads<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h2>
 <div style='clear:both;'></div>
 <p class='ruff'>Source distributions and binaries for some platforms are available from <a href="https://sourceforge.net/projects/magicsplat/files/cffi">https://sourceforge.net/projects/magicsplat/files/cffi</a>.</p>
 <h2 class='ruff'><a id='Installation'></a>Installation<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h2>
 <div style='clear:both;'></div>
 <p class='ruff'>Binary distributions can be extracted into any directory present in Tcl's <code>auto_path</code> variable.</p>
-<p class='ruff'>For instructions on building and installing from source, see the <code>BUILD.md</code> file in the source distribution. The package can be built with one of two back end libraries that implement FFI functionality:</p>
-<ul class='ruff'>
-<li><a href="http://sourceware.org/libffi/"><code>libffi</code></a></li>
-<li><a href="https://dyncall.org"><code>dyncall</code></a></li>
-</ul>
-<p class='ruff'>The selection of the back end library to use is made at build time as described in the build instructions. Also see <a href="cffi.html#Limitations" title="Limitations">Limitations</a>.</p>
+<p class='ruff'>For instructions on building and installing from source, see the <code>BUILD.md</code> file in the source distribution.</p>
 <h2 class='ruff'><a id='Quick start'></a>Quick start<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h2>
 <div style='clear:both;'></div>
+<p class='ruff'>Calling a C function from a shared library using <code>cffi</code> involves</p>
+<ul class='ruff'>
+<li>Loading the library into the process by instantiating a <a href="cffi-cffi.html#::cffi::Wrapper" title="::cffi::Wrapper" class='ruff_cmd'>::cffi::Wrapper</a> object.</li>
+<li>Defining commands that wrap the C functions of interest through method calls on the <a href="cffi-cffi.html#::cffi::Wrapper" title="Wrapper" class='ruff_cmd'>Wrapper</a> object.</li>
+<li>Invoking the wrapped commands as any other Tcl commands.</li>
+</ul>
 <p class='ruff'>The following examples illustrate basic usage of the package. Most examples use Windows as they have standard system libraries in known locations. The usage is identical on other platforms.</p>
 <h3 class='ruff'><a id='Basic calls'></a>Basic calls<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
@@ -114,7 +108,7 @@ left 0 top 0 right 1920 bottom 1080</code></pre>
 </figure><p class='ruff'>As seen above, <code>struct</code> values are automatically decoded into dictionaries with keys corresponding to struct field names. We could have also selected to receive structs as binary values in their native form as shown further on.</p>
 <h3 class='ruff'><a id='Strings and binaries'></a>Strings and binaries<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
-<p class='ruff'>The <code>char *</code> type in C is more often than not used for null-terminated strings. These may be dealt with in the same fashion as pointers at the script level as discussed in <a href="cffi-Concepts.html#::Concepts-Pointers" title="Pointers">Pointers</a>. However, in most cases it is more convenient to use the <code>string</code> and <code>chars</code> types. The difference between the two is that the former corresponds to a C <code>char *</code> pointer while the latter corresponds to a C <code>char[N]</code> array. When passed to a function, of course both are passed as <code>char *</code> pointers but the latter is more convenient for output buffers where the parameter corresponds to a output buffer of some maximum size. The former on the other hand is convenient for input parameters where the size is of no concern.</p>
+<p class='ruff'>The <code>char *</code> type in C is more often than not used for null-terminated strings. These may be dealt with in the same fashion as pointers at the script level as discussed in <a href="cffi-Version-history.html#::Version history-Pointers" title="Pointers">Pointers</a>. However, in most cases it is more convenient to use the <code>string</code> and <code>chars</code> types. The difference between the two is that the former corresponds to a C <code>char *</code> pointer while the latter corresponds to a C <code>char[N]</code> array. When passed to a function, of course both are passed as <code>char *</code> pointers but the latter is more convenient for output buffers where the parameter corresponds to a output buffer of some maximum size. The former on the other hand is convenient for input parameters where the size is of no concern.</p>
 <p class='ruff'>The following fragment illustrates their use.</p>
 
 <figure  class='ruff-snippet ruff-figure'><pre class='ruff'><code class='language-tcl'>% cffi::Wrapper create kernel kernel32.dll
@@ -235,13 +229,13 @@ left 0 top 0 right 1920 bottom 1080</code></pre>
 0x000001E53EAB8F90^RECT
 % GetWindowRectAsPointer $win $praw
 1
-% binary scan [cffi::memory tobinary $praw 16] iiii left top right bottom
+% binary scan [::cffi::memory tobinary $praw 16] iiii left top right bottom
 4
 % puts [list $left $top $right $bottom]
 0 0 1920 1080
 % cffi::memory free $praw</code></pre>
 
-</figure><p class='ruff'>In the above fragment, <code>cffi::memory allocate</code> is used to allocate memory tagged as <code>RECT</code>. Note that this does <strong>not</strong> require that the <strong>struct</strong> <code>RECT</code> have been previously defined. The <code>cffi::memory tobinary</code> command is then used to convert the allocated memory content to a Tcl binary string.</p>
+</figure><p class='ruff'>In the above fragment, <code>cffi::memory allocate</code> is used to allocate memory tagged as <code>RECT</code>. Note that this does <strong>not</strong> require that the <strong>struct</strong> <code>RECT</code> have been previously defined. The <code>::cffi::memory tobinary</code> command is then used to convert the allocated memory content to a Tcl binary string.</p>
 <p class='ruff'>The use of <code>struct</code> definitions is to be preferred to this raw memory access for convenience and safety reasons. Still, there are cases, for example variable length structures in memory, where this is required.</p>
 <p class='ruff'>As an example of the protection against errors offered by pointer tags, here is an attempt to retrieve the window dimensions where the arguments are passed in the wrong order.</p>
 
@@ -371,11 +365,16 @@ kernel stdcalls {
     HeapAlloc pointer {heapPtr pointer.HEAP flags uint size SIZE_T}
 }</code></pre>
 
-</figure><p class='ruff'>As a further convenience, the <a href="cffi-cffi.html#::cffi::alias load" title="::cffi::alias load" class='ruff_cmd'>::cffi::alias load</a> command defines commonly useful typedefs including cross-platform ones such as <code>size_t</code> as well as platform-specific ones such as <code>HANDLE</code>, <code>DWORD</code> etc. on Windows.</p>
+</figure><h3 class='ruff'><a id='Importing types'></a>Importing types<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>As a convenience, the <a href="cffi-cffi.html#::cffi::import" title="::cffi::import" class='ruff_cmd'>::cffi::import</a> command defines commonly useful typedefs including cross-platform ones such as <code>size_t</code> as well as platform-specific ones such as <code>HANDLE</code>, <code>DWORD</code> etc. on Windows.</p>
 <h3 class='ruff'><a id='Memory utilities'></a>Memory utilities<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>There are times when an application is forced to drop down to raw C pointer and memory manipulation. The <code>memory</code> and <code>pointer</code> command ensembles implement functionality useful for this purpose. See the reference documentation for a description.</p>
-<h3 class='ruff'><a id='Introspection'></a>Introspection<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<h3 class='ruff'><a id='Development utilities'></a>Development utilities<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Several commands are targeted for use during development.</p>
+<h4 class='ruff'><a id='Introspection'></a>Introspection<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h4>
 <div style='clear:both;'></div>
 <p class='ruff'>Introspection is possible through the <a href="cffi-cffi.html#::cffi::rtti" title="::cffi::rtti" class='ruff_cmd'>::cffi::rtti</a> command which returns metadata for various program element types.</p>
 
@@ -384,7 +383,9 @@ HeapAlloc HeapCreate HeapDestroy
 % cffi::rtti function HeapAlloc
 Type function Name HeapAlloc Params {{Name heapPtr Type {pointer.::HEAP in}} {Name flags Type {uint in}} {Name size Type {ulonglong in}}} Return pointer</code></pre>
 
-</figure><p class='ruff'>As an aid during interactive development, the <a href="cffi-cffi.html#::cffi::help" title="::cffi::help" class='ruff_cmd'>::cffi::help</a> command makes the same information available in a more friendly format.</p>
+</figure><h4 class='ruff'><a id='Interactive help'></a>Interactive help<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h4>
+<div style='clear:both;'></div>
+<p class='ruff'>As an aid during interactive development, the <a href="cffi-cffi.html#::cffi::help" title="::cffi::help" class='ruff_cmd'>::cffi::help</a> command makes the same information available in a more friendly format.</p>
 
 <figure  class='ruff-snippet ruff-figure'><pre class='ruff'><code class='language-tcl'>% cffi::help function HeapAlloc
 Syntax: HeapAlloc heapPtr flags size -&gt; pointer
@@ -392,20 +393,21 @@ heapPtr: pointer.::HEAP in
 flags: uint in
 size: ulonglong in</code></pre>
 
-</figure><h3 class='ruff'><a id='Limitations'></a>Limitations<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+</figure><p class='ruff'>Documentation strings can also be associated with functions, structs and interface and interface methdods. If defined, both <code>help</code> and <code>rtti</code> include it in their result. Note that documentation strings are ignored unless the <code>::cffi::enableDocs</code> variable, which defaults to false, is true at definition time.</p>
+<h4 class='ruff'><a id='Inspecting binary data'></a>Inspecting binary data<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h4>
 <div style='clear:both;'></div>
-<p class='ruff'>Each backend has some limitations in terms of passing of structs by value.</p>
-<ul class='ruff'>
-<li>The <code>libffi</code> backend cannot pass or return structs by value if they or a nested field contains arrays.</li>
-<li>The <code>dyncall</code> backend only supports passing and return of structs by value on x64 platforms.</li>
-</ul>
+<p class='ruff'>The <a href="cffi-cffi.html#::cffi::dump" title="::cffi::dump" class='ruff_cmd'>::cffi::dump</a> command returns human readable representation of binary strings in various formats. This can be used in conjunction with the <a href="cffi-cffi.html#::cffi::memory tobinary" title="::cffi::memory tobinary" class='ruff_cmd'>::cffi::memory tobinary</a> command to inspect memory.</p>
+<h3 class='ruff'><a id='Limitations'></a>Limitations<span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>The <code>libffi</code> backend cannot pass or return unions by value. The same limitation applies to structs if they or a nested field contains arrays.</p>
 </main><nav class='ruff-nav'><ul ><li class='ruff-toc1'><a class='ruff-highlight' style='padding-top:2px;' href='cffi.html'>Start page</a></li>
 <li class='ruff-toc1'><a href='cffi-docindex.html' accesskey='i'>Index</a></li>
 <hr>
 <li class='ruff-toc1'><a href='cffi-Concepts.html'>Concepts</a></li>
 <li class='ruff-toc1'><a href='cffi-Cookbook.html'>Cookbook</a></li>
 <li class='ruff-toc1'><a href='cffi-cffi.html'>cffi</a></li>
-<hr><li class='ruff-toc2'><a href='#Overview'>Overview</a></li><li class='ruff-toc2'><a href='#Downloads'>Downloads</a></li><li class='ruff-toc2'><a href='#Installation'>Installation</a></li><li class='ruff-toc2'><a href='#Quick start'>Quick start</a></li><li class='ruff-toc3'><a href='#Basic calls'>Basic calls</a></li><li class='ruff-toc3'><a href='#Structures'>Structures</a></li><li class='ruff-toc3'><a href='#Strings and binaries'>Strings and binaries</a></li><li class='ruff-toc3'><a href='#Error checking'>Error checking</a></li><li class='ruff-toc3'><a href='#Delegating return values'>Delegating return values</a></li><li class='ruff-toc3'><a href='#Pointers and memory'>Pointers and memory</a></li><li class='ruff-toc3'><a href='#Type aliases'>Type aliases</a></li><li class='ruff-toc3'><a href='#Memory utilities'>Memory utilities</a></li><li class='ruff-toc3'><a href='#Introspection'>Introspection</a></li><li class='ruff-toc3'><a href='#Limitations'>Limitations</a></li></ul></nav><footer class='ruff-layout-footer ruff-ft'><div style='float: right;'>Document generated by <a href='https://ruff.magicsplat.com'>Ruff!</a></div><div>&copy; Ashok P. Nadkarni</div></footer>
+<li class='ruff-toc1'><a href='cffi-Version-history.html'>Version history</a></li>
+<hr><li class='ruff-toc2'><a href='#Overview'>Overview</a></li><li class='ruff-toc2'><a href='#Downloads'>Downloads</a></li><li class='ruff-toc2'><a href='#Installation'>Installation</a></li><li class='ruff-toc2'><a href='#Quick start'>Quick start</a></li><li class='ruff-toc3'><a href='#Basic calls'>Basic calls</a></li><li class='ruff-toc3'><a href='#Structures'>Structures</a></li><li class='ruff-toc3'><a href='#Strings and binaries'>Strings and binaries</a></li><li class='ruff-toc3'><a href='#Error checking'>Error checking</a></li><li class='ruff-toc3'><a href='#Delegating return values'>Delegating return values</a></li><li class='ruff-toc3'><a href='#Pointers and memory'>Pointers and memory</a></li><li class='ruff-toc3'><a href='#Type aliases'>Type aliases</a></li><li class='ruff-toc3'><a href='#Importing types'>Importing types</a></li><li class='ruff-toc3'><a href='#Memory utilities'>Memory utilities</a></li><li class='ruff-toc3'><a href='#Development utilities'>Development utilities</a></li><li class='ruff-toc4'><a href='#Introspection'>Introspection</a></li><li class='ruff-toc4'><a href='#Interactive help'>Interactive help</a></li><li class='ruff-toc4'><a href='#Inspecting binary data'>Inspecting binary data</a></li><li class='ruff-toc3'><a href='#Limitations'>Limitations</a></li></ul></nav><footer class='ruff-layout-footer ruff-ft'><div style='float: right;'>Document generated by <a href='https://ruff.magicsplat.com'>Ruff!</a></div><div>&copy; Ashok P. Nadkarni</div></footer>
 </div>
 <script>document.documentElement.classList.add("ruff-theme-ready"); </script>
 <script>document.querySelectorAll('code.language-tcl').forEach(function (element) {hljs.highlightElement(element);});</script></body></html>

@@ -18,7 +18,7 @@
 <body>
 <div class='ruff-layout'>
 <header class='ruff-layout-header ruff-hd'>
-<a style='text-decoration:none;' href='cffi.html'>Tcl CFFI package (v2.1.0)</a>
+<a style='text-decoration:none;' href='cffi.html'>Tcl CFFI package (v3.0.0)</a>
 
 
             <div id="ruffButtonBar">
@@ -45,7 +45,7 @@
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::alias define" title="define" class='ruff_cmd'>define</a></nobr></td><td>Defines one or more type aliases.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::alias delete" title="delete" class='ruff_cmd'>delete</a></nobr></td><td>Deletes aliases matching a pattern.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::alias list" title="list" class='ruff_cmd'>list</a></nobr></td><td>Lists aliases.</td></tr>
-<tr><td><nobr><a href="cffi-cffi.html#::cffi::alias load" title="load" class='ruff_cmd'>load</a></nobr></td><td>Loads predefined type aliases.</td></tr>
+<tr><td><nobr><a href="cffi-cffi.html#::cffi::alias load" title="load" class='ruff_cmd'>load</a></nobr></td><td>Loads predefined aliases.</td></tr>
 </table>
 <p class='ruff'>Refer to the documentation of each subcommand for details.</p>
 <h3 class='ruffproc'><a name='::cffi::alias body'>alias body</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
@@ -101,16 +101,12 @@
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns list of alias names.</p>
 <h3 class='ruffproc'><a name='::cffi::alias load'>alias load</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
-<p class='ruff'>Loads predefined type aliases.</p>
+<p class='ruff'>Loads predefined aliases.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>alias load</span> <span class='ruff_arg'>alias_set</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>alias_set</code></nobr></td><td>The alias set to load.</td></tr>
+<tr><td><nobr><code>alias_set</code></nobr></td><td>The alias set to load, <code>C</code>, <code>posix</code> or <code>win32</code></td></tr>
 </table>
-<h5 class='ruff'>Description</h5><p class='ruff'>The aliases are loaded into the <code>::cffi::c</code> scope. Since this scope is also searched when looking up aliases, the aliases defined by this command is available in all namespace without explicit qualification.</p>
-<p class='ruff'>The possible values of <code>$alias_set</code> are <code>C</code>, <code>win32</code> (Windows only), or <code>posix</code> (platform dependent).</p>
-<p class='ruff'>The <code>C</code> predefined alias set includes <code>_Bool</code>, <code>bool</code>, <code>int8_t</code> <code>uint8_t</code> <code>int16_t</code> <code>uint16_t</code> <code>int32_t</code> <code>uint32_t</code> <code>int64_t</code> <code>uint64_t</code> <code>size_t</code> <code>ptrdiff_t</code> <code>ssize_t</code></p>
-<p class='ruff'>The <code>win32</code> predefined alias set includes <code>BOOL</code> <code>BOOLEAN</code> <code>BYTE</code> <code>CHAR</code> <code>DWORD</code> <code>DWORDLONG</code> <code>DWORD_PTR</code> <code>HALF_PTR</code> <code>HANDLE</code> <code>INT</code> <code>INT_PTR</code> <code>LONG</code> <code>LONGLONG</code> <code>LONG_PTR</code> <code>LPARAM</code> <code>LPVOID</code> <code>LRESULT</code> <code>SHORT</code> <code>SIZE_T</code> <code>SSIZE_T</code> <code>UCHAR</code> <code>UINT</code> <code>UINT_PTR</code> <code>ULONG</code> <code>ULONGLONG</code> <code>ULONG_PTR</code> <code>USHORT</code> <code>WORD</code> <code>WPARAM</code></p>
-<p class='ruff'>The <code>posix</code> alias set is platform dependent. In POSIX compliant environments, it includes <code>blkcnt_t</code> <code>blksize_t</code> <code>clock_t</code> <code>dev_t</code> <code>fsblkcnt_t</code> <code>fsfilcnt_t</code> <code>gid_t</code> <code>id_t</code> <code>ino_t</code> <code>key_t</code> <code>mode_t</code> <code>nlink_t</code> <code>off_t</code> <code>pid_t</code> <code>size_t</code> <code>ssize_t</code> <code>suseconds_t</code> <code>time_t</code> <code>uid_t</code>. On Windows, it only includes <code>dev_t</code> <code>ino_t</code> <code>off_t</code> <code>time_t</code>.</p>
+<h5 class='ruff'>Description</h5><p class='ruff'>This command is deprecated in favor of <a href="cffi-cffi.html#::cffi::import" title="import" class='ruff_cmd'>import</a>.</p>
 <h3 class='ruffproc'><a name='::cffi::arena'>arena</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>A command ensemble.</p>
@@ -164,6 +160,15 @@
 <p class='ruff'>If no arguments are specified, the command initializes an empty frame. Otherwise it allocates storage of <code>$sizespec</code> bytes within the new frame and returns a pointer to it. The size <code>$sizespec</code> may be specified as a positive integer or a CFFI type declaration in which case the memory allocated is that of the type's size.</p>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns an empty string if not arguments were specified or a safe pointer.</p>
 <h5 class='ruff'>See also</h5><p class='ruff'><a href="cffi-cffi.html#::cffi::arena allocate" title="arena allocate" class='ruff_cmd'>arena allocate</a>, <a href="cffi-cffi.html#::cffi::arena popframe" title="arena popframe" class='ruff_cmd'>arena popframe</a></p>
+<h3 class='ruffproc'><a name='::cffi::build-info'>build-info</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Retrieves information about how the extension build environment.</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>build-info</span> <span class='ruff_arg'>arg</span></div>
+<h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
+<tr><td><nobr><code>arg</code></nobr></td><td>Not documented.</td></tr>
+</table>
+<h5 class='ruff'>Description</h5><p class='ruff'>See the Tcl <code>build-info</code> documentation for the arguments and format of the result.</p>
+<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a string describing the extension build configuration or a specific field thereof.</p>
 <h3 class='ruffproc'><a name='::cffi::call'>call</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>Invokes a C function through a function pointer.</p>
@@ -214,6 +219,23 @@
 <p class='ruff'>When <code>$cmdprefix</code> is called from a C function as a callback, it is executed in the Tcl context from which the C function was called and thus has access to the script level local variables etc.</p>
 <p class='ruff'>When no longer needed, the callback should be freed with the <a href="cffi-cffi.html#::cffi::callback free" title="callback free" class='ruff_cmd'>callback free</a> command.</p>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a callback function pointer that can be called from C native code.</p>
+<h3 class='ruffproc'><a name='::cffi::dump'>dump</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Returns a human readable representation of a binary string.</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>dump</span> <span class='ruff_arg'>bytes ?args?</span></div>
+<h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
+<tr><td><nobr><code>bytes</code></nobr></td><td>A Tcl binary string.</td></tr>
+<tr><td><nobr><code>-ascii</code></nobr></td><td>Insert lines showing characters for printable ASCII values in each byte. May only be specified if <code>-radix</code> is <code>hex</code> or <code>-unit</code> is 1.</td></tr>
+<tr><td><nobr><code>-columns NUMCOLS</code></nobr></td><td>Number of columns. If 0 or negative, the number of columns is computed based on other options and a terminal width of 80.</td></tr>
+<tr><td><nobr><code>-count</code></nobr></td><td>Number of bytes to process from <code>bytes</code></td></tr>
+<tr><td><nobr><code>-endian</code></nobr></td><td>One of <code>little</code>, <code>big</code> or <code>native</code> (default) for multibyte representation.</td></tr>
+<tr><td><nobr><code>-offsets</code></nobr></td><td>Print offsets of starting byte on each line in hex.</td></tr>
+<tr><td><nobr><code>-radix</code></nobr></td><td>One of <code>hex</code> (default), <code>octal</code> or <code>decimal</code></td></tr>
+<tr><td><nobr><code>-start</code></nobr></td><td>The starting index (default 0) into <code>bytes</code> to process.</td></tr>
+<tr><td><nobr><code>-unit</code></nobr></td><td>1, 2, 4 or 8 to display units of bytes, 16, 32 and 64-bit values.</td></tr>
+</table>
+<h5 class='ruff'>Description</h5><p class='ruff'>The return value is mean to be printed for human consumption. No assumption should be made about the exact format or layout.</p>
+<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a human readable representation of a binary string.</p>
 <h3 class='ruffproc'><a name='::cffi::enum'>enum</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>A command ensemble.</p>
@@ -379,6 +401,7 @@ enum flags E {A B C}
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::help alias" title="alias" class='ruff_cmd'>alias</a></nobr></td><td>Returns a string describing an <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a> definition.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::help enum" title="enum" class='ruff_cmd'>enum</a></nobr></td><td>Returns a string describing an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> definition.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::help function" title="function" class='ruff_cmd'>function</a></nobr></td><td>Returns a string describing the syntax and parameter definitions for a CFFI wrapped function.</td></tr>
+<tr><td><nobr><a href="cffi-cffi.html#::cffi::help interface" title="interface" class='ruff_cmd'>interface</a></nobr></td><td>Returns a string describing an <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::help struct" title="struct" class='ruff_cmd'>struct</a></nobr></td><td>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a>.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::help union" title="union" class='ruff_cmd'>union</a></nobr></td><td>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Union" title="Union" class='ruff_cmd'>Union</a>.</td></tr>
 </table>
@@ -388,7 +411,7 @@ enum flags E {A B C}
 <p class='ruff'>Returns a string describing an <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a> definition.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>help alias</span> <span class='ruff_arg'>NAME</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>NAME</code></nobr></td><td>Name of a <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a></td></tr>
+<tr><td><nobr><code>NAME</code></nobr></td><td>Name of an <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a></td></tr>
 </table>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a string describing an <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a> definition.</p>
 <h3 class='ruffproc'><a name='::cffi::help enum'>help enum</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
@@ -396,7 +419,7 @@ enum flags E {A B C}
 <p class='ruff'>Returns a string describing an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> definition.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>help enum</span> <span class='ruff_arg'>NAME</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>NAME</code></nobr></td><td>Name of a <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a></td></tr>
+<tr><td><nobr><code>NAME</code></nobr></td><td>Name of an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a></td></tr>
 </table>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a string describing an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> definition.</p>
 <h3 class='ruffproc'><a name='::cffi::help function'>help function</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
@@ -407,6 +430,14 @@ enum flags E {A B C}
 <tr><td><nobr><code>NAME</code></nobr></td><td>Name of a wrapped function.</td></tr>
 </table>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a string describing the syntax and parameter definitions for a CFFI wrapped function.</p>
+<h3 class='ruffproc'><a name='::cffi::help interface'>help interface</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Returns a string describing an <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>help interface</span> <span class='ruff_arg'>NAME</span></div>
+<h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
+<tr><td><nobr><code>NAME</code></nobr></td><td>Name of an <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a></td></tr>
+</table>
+<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a string describing an <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.</p>
 <h3 class='ruffproc'><a name='::cffi::help struct'>help struct</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a>.</p>
@@ -420,9 +451,32 @@ enum flags E {A B C}
 <p class='ruff'>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Union" title="Union" class='ruff_cmd'>Union</a>.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>help union</span> <span class='ruff_arg'>NAME</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>NAME</code></nobr></td><td>Name of a <a href="cffi-cffi.html#::cffi::Union" title="Union" class='ruff_cmd'>Union</a></td></tr>
+<tr><td><nobr><code>NAME</code></nobr></td><td>Name of an <a href="cffi-cffi.html#::cffi::Union" title="Union" class='ruff_cmd'>Union</a></td></tr>
 </table>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Union" title="Union" class='ruff_cmd'>Union</a>.</p>
+<h3 class='ruffproc'><a name='::cffi::import'>import</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>A command ensemble.</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>import</span> <span class='ruff_arg'>subcommand ...</span></div>
+<h5 class='ruff'>Description</h5><p class='ruff'>The ensemble supports the following subcommands:</p>
+<table class='ruff_deflist'>
+<tr><td><nobr><a href="cffi-cffi.html#::cffi::import import" title="import" class='ruff_cmd'>import</a></nobr></td><td>Loads the named set of CFFI definitions.</td></tr>
+</table>
+<p class='ruff'>Refer to the documentation of each subcommand for details.</p>
+<h3 class='ruffproc'><a name='::cffi::import import'>import import</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Loads the named set of CFFI definitions</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>import import</span> <span class='ruff_arg'>definition_set</span></div>
+<h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
+<tr><td><nobr><code>definition_set</code></nobr></td><td>Identifies the set of CFFI definitions to load.</td></tr>
+</table>
+<h5 class='ruff'>Description</h5><p class='ruff'>The definitions are loaded into the <code>::cffi::c</code> scope. Since this scope is also searched when looking up aliases, the aliases defined by this command is available in all namespace without explicit qualification.</p>
+<p class='ruff'>The possible values of <code>$definition_set</code> are <code>C</code>, <code>win32</code> (Windows only), or <code>posix</code> (platform dependent).</p>
+<p class='ruff'>The <code>C</code> definition set includes aliases <code>_Bool</code>, <code>bool</code>, <code>int8_t</code> <code>uint8_t</code> <code>int16_t</code> <code>uint16_t</code> <code>int32_t</code> <code>uint32_t</code> <code>int64_t</code> <code>uint64_t</code> <code>size_t</code> <code>ptrdiff_t</code> <code>ssize_t</code></p>
+<p class='ruff'>The <code>win32</code> definition set includes aliases <code>BOOL</code> <code>BOOLEAN</code> <code>BYTE</code> <code>CHAR</code> <code>DWORD</code> <code>DWORDLONG</code> <code>DWORD_PTR</code> <code>HALF_PTR</code> <code>HANDLE</code> <code>INT</code> <code>INT_PTR</code> <code>LONG</code> <code>LONGLONG</code> <code>LONG_PTR</code> <code>LPARAM</code> <code>LPVOID</code> <code>LRESULT</code> <code>SHORT</code> <code>SIZE_T</code> <code>SSIZE_T</code> <code>UCHAR</code> <code>UINT</code> <code>UINT_PTR</code> <code>ULONG</code> <code>ULONGLONG</code> <code>ULONG_PTR</code> <code>USHORT</code> <code>WORD</code> <code>WPARAM</code></p>
+<p class='ruff'>The <code>posix</code> definition set is platform dependent. In POSIX compliant environments, it includes aliases <code>blkcnt_t</code> <code>blksize_t</code> <code>clock_t</code> <code>dev_t</code> <code>fsblkcnt_t</code> <code>fsfilcnt_t</code> <code>gid_t</code> <code>id_t</code> <code>ino_t</code> <code>key_t</code> <code>mode_t</code> <code>nlink_t</code> <code>off_t</code> <code>pid_t</code> <code>size_t</code> <code>ssize_t</code> <code>suseconds_t</code> <code>time_t</code> <code>uid_t</code>. On Windows, it only includes <code>dev_t</code> <code>ino_t</code> <code>off_t</code> <code>time_t</code>.</p>
+<p class='ruff'>Additionally, on non-Windows platforms, the <code>posix</code> definition set defines <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a> instances <code>stat</code> and <code>dirent</code>. These include most of the fields defined by POSIX with some platform-specific differences. Further, since POSIX does not define the types and order of their fields, and does not prohibit additional fields, these definitions are constructed at runtime with dummy padd fields inserted as necessary.</p>
+<p class='ruff'>The <code>stat</code> definition includes the fields <code>st_dev</code>, <code>st_ino</code>, <code>st_nlink</code>, <code>st_mode</code>, <code>st_uid</code>, <code>st_gid</code>, <code>st_rdev</code>, <code>st_size</code>, <code>st_blksize</code> and <code>st_blocks</code>. On systems other than OS X, it includes <code>st_atim.tv_sec</code>, <code>st_atim.tv_nsec</code>, <code>st_mtim.tv_sec</code>, <code>st_mtim.tv_nsec</code> and <code>st_ctim.tv_sec</code>, <code>st_ctim.tv_nsec</code>. On OSX they are named as <code>st_atimespec</code> etc. following their naming on that system.</p>
 <h3 class='ruffproc'><a name='::cffi::limits'>limits</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>Get the lower and upper limits for an integral base type</p>
@@ -695,7 +749,7 @@ enum flags E {A B C}
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>The following keys are supported.</p>
 <table class='ruff_deflist'>
-<tr><td><nobr><code>backend</code></nobr></td><td>Returns <code>libffi</code> or <code>dyncall</code> indicating the backend FFI library in use.</td></tr>
+<tr><td><nobr><code>backend</code></nobr></td><td>Returns backend FFI library in use.</td></tr>
 <tr><td><nobr><code>version</code></nobr></td><td>The package version.</td></tr>
 <tr><td><nobr><code>compiler</code></nobr></td><td>Identifies the compiler used to build the extension.</td></tr>
 </table>
@@ -986,8 +1040,10 @@ enum flags E {A B C}
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti aliases" title="aliases" class='ruff_cmd'>aliases</a></nobr></td><td>Returns a list of <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a> names matching the pattern <code>PATTERN</code>.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti enum" title="enum" class='ruff_cmd'>enum</a></nobr></td><td>Returns a dictionary with the metadata of an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> definition.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti enums" title="enums" class='ruff_cmd'>enums</a></nobr></td><td>Returns a list of <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> names matching the pattern <code>PATTERN</code>.</td></tr>
-<tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti function" title="function" class='ruff_cmd'>function</a></nobr></td><td>Returns a dictionary with the metadata of a function definition.</td></tr>
+<tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti function" title="function" class='ruff_cmd'>function</a></nobr></td><td>Returns a dictionary with the metadata of a function or interface method definition.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti functions" title="functions" class='ruff_cmd'>functions</a></nobr></td><td>Returns a list of CFFI-wrapped functions matching the pattern <code>PATTERN</code>.</td></tr>
+<tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti interface" title="interface" class='ruff_cmd'>interface</a></nobr></td><td>Returns a dictionary with the metadata of a <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.</td></tr>
+<tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti interfaces" title="interfaces" class='ruff_cmd'>interfaces</a></nobr></td><td>Returns a list of <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> names matching the pattern <code>PATTERN</code>.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti prototypes" title="prototypes" class='ruff_cmd'>prototypes</a></nobr></td><td>Returns a list of <a href="cffi-cffi.html#::cffi::prototype" title="prototype" class='ruff_cmd'>prototype</a> names matching the pattern <code>PATTERN</code>.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti struct" title="struct" class='ruff_cmd'>struct</a></nobr></td><td>Returns a dictionary with the metadata of a <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a> definition.</td></tr>
 <tr><td><nobr><a href="cffi-cffi.html#::cffi::rtti structs" title="structs" class='ruff_cmd'>structs</a></nobr></td><td>Returns a list of <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a> names matching the pattern <code>PATTERN</code>.</td></tr>
@@ -1043,10 +1099,10 @@ enum flags E {A B C}
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a list of <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> names matching the pattern <code>PATTERN</code>.</p>
 <h3 class='ruffproc'><a name='::cffi::rtti function'>rtti function</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
-<p class='ruff'>Returns a dictionary with the metadata of a function definition.</p>
+<p class='ruff'>Returns a dictionary with the metadata of a function or interface method definition.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>rtti function</span> <span class='ruff_arg'>NAME</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>NAME</code></nobr></td><td>Name of a wrapped function. This resolved in the context of the caller.</td></tr>
+<tr><td><nobr><code>NAME</code></nobr></td><td>Name of a wrapped function or method. This resolved in the context of the caller.</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>The returned dictionary has the following keys.</p>
 <table class='ruff_deflist'>
@@ -1054,9 +1110,9 @@ enum flags E {A B C}
 <tr><td><nobr>Name</nobr></td><td>Fully qualified name of the function.</td></tr>
 <tr><td><nobr>Params</nobr></td><td>List of parameter definitions. Each element is a dictionary with keys <code>Name</code> and <code>Type</code> holding the parameter name and its type.</td></tr>
 <tr><td><nobr>Return</nobr></td><td>The return type of the function (optional)</td></tr>
-<tr><td><nobr>Type</nobr></td><td>The string &quot;function&quot;</td></tr>
+<tr><td><nobr>Type</nobr></td><td>The string &quot;function&quot; for function definitions or &quot;method&quot; for interface methods.</td></tr>
 </table>
-<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a dictionary with the metadata of a function definition.</p>
+<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a dictionary with the metadata of a function or interface method definition.</p>
 <h3 class='ruffproc'><a name='::cffi::rtti functions'>rtti functions</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>Returns a list of CFFI-wrapped functions matching the pattern <code>PATTERN</code>.</p>
@@ -1065,6 +1121,30 @@ enum flags E {A B C}
 <tr><td><nobr><code>PATTERN</code></nobr></td><td>Glob pattern to match. The pattern is resolved in the same manner as Tcl's <code>info commands</code>. Optional, default <code>*</code>.</td></tr>
 </table>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns a list of CFFI-wrapped functions matching the pattern <code>PATTERN</code>.</p>
+<h3 class='ruffproc'><a name='::cffi::rtti interface'>rtti interface</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Returns a dictionary with the metadata of a <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>rtti interface</span> <span class='ruff_arg'>NAME</span></div>
+<h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
+<tr><td><nobr><code>NAME</code></nobr></td><td>Name of the <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a>. This is resolved in the context of the caller.</td></tr>
+</table>
+<h5 class='ruff'>Description</h5><p class='ruff'>The returned dictionary has the following keys.</p>
+<table class='ruff_deflist'>
+<tr><td><nobr>Doc</nobr></td><td>Documentation string for the interface if any (optional).</td></tr>
+<tr><td><nobr>Name</nobr></td><td>Fully qualified name of the <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a></td></tr>
+<tr><td><nobr>Methods</nobr></td><td>List of alternating interface name and nested list of method names defined by that interface.</td></tr>
+<tr><td><nobr>Super</nobr></td><td>The inherited interface, if any (optional)</td></tr>
+<tr><td><nobr>Type</nobr></td><td>The string &quot;interface&quot;</td></tr>
+</table>
+<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a dictionary with the metadata of a <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.</p>
+<h3 class='ruffproc'><a name='::cffi::rtti interfaces'>rtti interfaces</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
+<div style='clear:both;'></div>
+<p class='ruff'>Returns a list of <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> names matching the pattern <code>PATTERN</code>.</p>
+<div class='ruff_synopsis'><span class='ruff_cmd'>rtti interfaces</span> <span class='ruff_arg'>?PATTERN?</span></div>
+<h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
+<tr><td><nobr><code>PATTERN</code></nobr></td><td>Glob pattern to match. The pattern is resolved in the same manner as Tcl's <code>info commands</code>. Optional, default <code>*</code>.</td></tr>
+</table>
+<h5 class='ruff'>Return value</h5><p class='ruff'>Returns a list of <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> names matching the pattern <code>PATTERN</code>.</p>
 <h3 class='ruffproc'><a name='::cffi::rtti prototypes'>rtti prototypes</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
 <p class='ruff'>Returns a list of <a href="cffi-cffi.html#::cffi::prototype" title="prototype" class='ruff_cmd'>prototype</a> names matching the pattern <code>PATTERN</code>.</p>
@@ -1215,7 +1295,7 @@ enum flags E {A B C}
 <p class='ruff'>Defines an interface consisting of method definitions.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>Interface create OBJNAME</span> <span class='ruff_arg'>?args?</span><br><span class='ruff_cmd'>Interface new</span> <span class='ruff_arg'>?args?</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>-document DOCSTRING</code></nobr></td><td>Documentation string that can be retrieved with the <a href="cffi-cffi.html#::cffi::rtti" title="rtti" class='ruff_cmd'>rtti</a> or <a href="cffi-cffi.html#::cffi::help" title="help" class='ruff_cmd'>help</a> commands.</td></tr>
+<tr><td><nobr><code>-document DOCSTRING</code></nobr></td><td>Documentation string that can be retrieved with the <a href="cffi-cffi.html#::cffi::rtti" title="rtti" class='ruff_cmd'>rtti</a> or <a href="cffi-cffi.html#::cffi::help" title="help" class='ruff_cmd'>help</a> commands. This is ignored unless the <code>::cffi::enableDocs</code> variable is true at interface definition time.</td></tr>
 <tr><td><nobr><code>-id ID</code></nobr></td><td>An id to be associated with the interface. This is for the caller's use and CFFI does not make any use of it. For COM, this can be used to associate the GUID or IID for the interface. Defaults to the empty string.</td></tr>
 <tr><td><nobr><code>-inherit BASEINTERFACE</code></nobr></td><td>If specified, the interface inherits methods from <code>BASEINTERFACE</code>. An empty value for <code>BASEINTERFACE</code> is treated as though the option was not specified.</td></tr>
 </table>
@@ -1232,11 +1312,12 @@ enum flags E {A B C}
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
 <tr><td><nobr><code>methodlist</code></nobr></td><td>List of function definitions.</td></tr>
 <tr><td><nobr><code>-disposemethod METHODNAME</code></nobr></td><td>The name of the method, if any, whose implicit pointer parameter should be annotated with <code>dispose</code>.</td></tr>
-<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each method definition has a documentation string element.</td></tr>
+<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each method definition has a documentation string element. This is ignored unless variable <code>:cffi::enableDocs</code> is set to true at definition time (default is false).</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>The C functions in the wrapper are presumed to be using the <code>_cdecl</code> calling convention. The created commands are of the form <code>INTERFACENAME.METHODNAME</code>. The first argument to each is typed as <code>pointer.INTERFACENAME</code>.</p>
 <p class='ruff'>The order of the methods in <code>$methodlist</code> must be the same as that in the corresponding C interface. All functions in the interface are expected to have a pointer to the interface as the first parameter.</p>
-<p class='ruff'>The <code>$methodlist</code> argument is a flat (not nested) list of function name, return type and parameter list in the same form as described for the <a href="cffi-cffi.html#::cffi::Wrapper::function" title="::cffi::Wrapper::function" class='ruff_cmd'>::cffi::Wrapper::function</a> method except that the first parameter in the C function, the pointer to the object, should not be included. The <code>-documented</code> option indicates an additional element in each method definition. This should be the documentation string for the method.</p>
+<p class='ruff'>The <code>$methodlist</code> argument is a flat (not nested) list of function name, return type and parameter list in the same form as described for the <a href="cffi-cffi.html#::cffi::Wrapper::function" title="::cffi::Wrapper::function" class='ruff_cmd'>::cffi::Wrapper::function</a> method except that the first parameter in the C function, the pointer to the object, should not be included.</p>
+<p class='ruff'>The <code>-documented</code> option indicates an additional element in each method definition. This should be the documentation string for the method.</p>
 <h5 class='ruff'>See also</h5><p class='ruff'><a href="cffi-cffi.html#::cffi::Interface::stdmethods" title="stdmethods" class='ruff_cmd'>stdmethods</a></p>
 <h4 class='ruffmethod'><a name='::cffi::Interface::stdmethods'>stdmethods</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi::Interface" title="::cffi::Interface" class='ruff_cmd'>::cffi::Interface</a>]</span><span class='ruff-uplink'><a href='cffi-cffi.html#::cffi::Interface'>Interface</a>, <a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h4>
 <div style='clear:both;'></div>
@@ -1245,11 +1326,12 @@ enum flags E {A B C}
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
 <tr><td><nobr><code>methodlist</code></nobr></td><td>List of function definitions.</td></tr>
 <tr><td><nobr><code>-disposemethod METHODNAME</code></nobr></td><td>The name of the method, if any, whose implicit pointer parameter should be annotated with <code>dispose</code>.</td></tr>
-<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each method definition has a documentation string element.</td></tr>
+<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each method definition has a documentation string element. This is ignored unless variable <code>:cffi::enableDocs</code> is set to true at definition time (default is false).</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>The C functions are presumed to be using the <code>_stdcall</code> calling convention. The created commands are of the form <code>INTERFACENAME.METHODNAME</code>. The first argument to each is typed as <code>pointer.INTERFACENAME</code>.</p>
 <p class='ruff'>The order of the methods in <code>$methodlist</code> must be the same as that in the corresponding C interface. All functions in the interface are expected to have a pointer to the interface as the first parameter.</p>
-<p class='ruff'>The <code>$methodlist</code> argument is a flat (not nested) list of function name, return type and parameter list in the same form as described for the <a href="cffi-cffi.html#::cffi::Wrapper::function" title="::cffi::Wrapper::function" class='ruff_cmd'>::cffi::Wrapper::function</a> method except that the first parameter in the C function, the pointer to the object, should not be included. The <code>-documented</code> option indicates an additional element in each method definition. This should be the documentation string for the method.</p>
+<p class='ruff'>The <code>$methodlist</code> argument is a flat (not nested) list of function name, return type and parameter list in the same form as described for the <a href="cffi-cffi.html#::cffi::Wrapper::function" title="::cffi::Wrapper::function" class='ruff_cmd'>::cffi::Wrapper::function</a> method except that the first parameter in the C function, the pointer to the object, should not be included.</p>
+<p class='ruff'>The <code>-documented</code> option indicates an additional element in each method definition. This should be the documentation string for the method.</p>
 <h5 class='ruff'>See also</h5><p class='ruff'><a href="cffi-cffi.html#::cffi::Interface::methods" title="methods" class='ruff_cmd'>methods</a></p>
 <h3 class='ruffclass'><a name='::cffi::Struct'>Struct</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi" title="::cffi" class='ruff_cmd'>::cffi</a>]</span><span class='ruff-uplink'><a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h3>
 <div style='clear:both;'></div>
@@ -1581,9 +1663,10 @@ enum flags E {A B C}
 <p class='ruff'>Wraps a shared library / DLL, loading it in the process.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>Wrapper create OBJNAME</span> <span class='ruff_arg'>path</span><br><span class='ruff_cmd'>Wrapper new</span> <span class='ruff_arg'>path</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
-<tr><td><nobr><code>path</code></nobr></td><td>Path to the shared library.</td></tr>
+<tr><td><nobr><code>path</code></nobr></td><td>Path to the shared library. If value is <code>C Runtime</code>, it is interpreted as the C runtime library.</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>It is strongly recommended that the path to the shared library be specified as an absolute path. Otherwise, it is located in a system-specific manner involving operating system version, environment variables, registry settings (on Windows), phase of the moon etc.. This is not advisable for both reliability and security reasons.</p>
+<p class='ruff'>When <code>path</code> is passed as <code>C Runtime</code>, the returned object wraps the C runtime library. On platforms where multiple runtimes may be loaded into the process, no assumption should be made about which specific runtime is bound, in particular memory allocators, file descriptors should not cross runtime boundaries.</p>
 <p class='ruff'>When no longer needed, the object can be deleted in the usual manner (via <code>rename</code> to an empty string) or by invoking its <code>destroy</code> method.</p>
 <h5 class='ruff'>Return value</h5><p class='ruff'>Returns the name of the created object.</p>
 <h4 class='ruffmethod'><a name='::cffi::Wrapper::destructor'>destructor</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi::Wrapper" title="::cffi::Wrapper" class='ruff_cmd'>::cffi::Wrapper</a>]</span><span class='ruff-uplink'><a href='cffi-cffi.html#::cffi::Wrapper'>Wrapper</a>, <a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h4>
@@ -1608,22 +1691,15 @@ enum flags E {A B C}
 <tr><td><nobr><code>fnname</code></nobr></td><td>Name of the function and optionally, Tcl command.</td></tr>
 <tr><td><nobr><code>fntype</code></nobr></td><td>The type definition for the return value from the function.</td></tr>
 <tr><td><nobr><code>parameters</code></nobr></td><td>List of alternating parameter name and type definitions.</td></tr>
-<tr><td><nobr><code>docstring</code></nobr></td><td>Documentation string that can be retrieved with the <a href="cffi-cffi.html#::cffi::rtti" title="rtti" class='ruff_cmd'>rtti</a> or <a href="cffi-cffi.html#::cffi::help" title="help" class='ruff_cmd'>help</a> commands. Optional, default <code>&quot;&quot;</code>.</td></tr>
+<tr><td><nobr><code>docstring</code></nobr></td><td>Documentation string that can be retrieved with the <a href="cffi-cffi.html#::cffi::rtti" title="rtti" class='ruff_cmd'>rtti</a> or <a href="cffi-cffi.html#::cffi::help" title="help" class='ruff_cmd'>help</a> commands. This is ignored unless variable <code>:cffi::enableDocs</code> is set to true at definition time (default is false). Optional, default <code>&quot;&quot;</code>.</td></tr>
 </table>
-<h5 class='ruff'>Description</h5><p class='ruff'>The command creates a Tcl command corresponding to a C function contained in the library. The function must be one that follows the default C calling convention (See <a href="cffi-Concepts.html#::Concepts-Calling conventions" title="Calling conventions">Calling conventions</a>).</p>
-<p class='ruff'>The <code>$fnname</code> argument is a one or two element list, the first being the name of the C function and the second, if present, being the name of the corresponding Tcl command. The latter defaults to the former if unspecified. Unless fully qualified, the command is created in the namespace from which it is called.</p>
-<p class='ruff'>The return type of the C function is specified through the <code>$fntype</code> argument which should be a <a href="cffi-Concepts.html#::Concepts-Return types" title="type declaration">type declaration</a>. See <a href="cffi-Cookbook.html#::Cookbook-Return type declaration" title="syntax">syntax</a>.</p>
-<p class='ruff'>The <code>$parameters</code> argument is a list of alternating parameter names and type declarations that describe the <a href="cffi-Concepts.html#::Concepts-Parameters" title="parameters">parameters</a> of the C function. The parameter name is only used to construct error messages while the latter determines how arguments are converted and passed to the C function. See <a href="cffi-Cookbook.html#::Cookbook-Parameter declaration" title="syntax">syntax</a>.</p>
-<p class='ruff'>The return type as well as parameter type declarations may have annotations that control semantics and behavior with respect to how values are passed and converted between Tcl and C. See <a href="cffi-Concepts.html#::Concepts-Functions" title="Functions">Functions</a> for details of these.</p>
-<p class='ruff'>The command will raise an error if the function identified by <code>$cname</code> is not found in the loaded DLL.</p>
-<h5 class='ruff'>Return value</h5><p class='ruff'>Returns the name of the created Tcl command.</p>
 <h4 class='ruffmethod'><a name='::cffi::Wrapper::functions'>functions</a><span class='ns_scope'> [<a href="cffi-cffi.html#::cffi::Wrapper" title="::cffi::Wrapper" class='ruff_cmd'>::cffi::Wrapper</a>]</span><span class='ruff-uplink'><a href='cffi-cffi.html#::cffi::Wrapper'>Wrapper</a>, <a href='#top'>Top</a>, <a href='cffi.html'>Main</a>, <a href='cffi-docindex.html#'>Index</a></span></h4>
 <div style='clear:both;'></div>
 <p class='ruff'>Creates Tcl commands for multiple C functions within the loaded library.</p>
 <div class='ruff_synopsis'><span class='ruff_cmd'>WRAPPEROBJ functions</span> <span class='ruff_arg'>fnlist ?args?</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
 <tr><td><nobr><code>fnlist</code></nobr></td><td>List of function definitions.</td></tr>
-<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each function definition has a documentation string element.</td></tr>
+<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each function definition has a documentation string element. This is ignored unless variable <code>:cffi::enableDocs</code> is set to true at definition time (default is false).</td></tr>
 <tr><td><nobr><code>-ignoremissing</code></nobr></td><td>Do not raise an error if a function is not found.</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>This is a wrapper around the <a href="cffi-cffi.html#::cffi::Wrapper::function" title="function" class='ruff_cmd'>function</a> method that provides some syntactic sugar for defining multiple functions. By default, the <code>$fnlist</code> argument is a flat (not nested) list of function name, return type and parameter list in the same form as described for the <a href="cffi-cffi.html#::cffi::Wrapper::function" title="function" class='ruff_cmd'>function</a> method. If the <code>-documented</code> option is specified, a document string should follow the parameter list for each function.</p>
@@ -1643,7 +1719,7 @@ enum flags E {A B C}
 <tr><td><nobr><code>fnname</code></nobr></td><td>Name of the function and optionally, Tcl command.</td></tr>
 <tr><td><nobr><code>fntype</code></nobr></td><td>The type definition for the return value from the function.</td></tr>
 <tr><td><nobr><code>parameters</code></nobr></td><td>List of alternating parameter name and type definitions.</td></tr>
-<tr><td><nobr><code>docstring</code></nobr></td><td>Documentation string that can be retrieved with the <a href="cffi-cffi.html#::cffi::rtti" title="rtti" class='ruff_cmd'>rtti</a> or <a href="cffi-cffi.html#::cffi::help" title="help" class='ruff_cmd'>help</a> commands. Optional, default <code>&quot;&quot;</code>.</td></tr>
+<tr><td><nobr><code>docstring</code></nobr></td><td>Documentation string that can be retrieved with the <a href="cffi-cffi.html#::cffi::rtti" title="rtti" class='ruff_cmd'>rtti</a> or <a href="cffi-cffi.html#::cffi::help" title="help" class='ruff_cmd'>help</a> commands. This is ignored unless variable <code>:cffi::enableDocs</code> is set to true at definition time (default is false). Optional, default <code>&quot;&quot;</code>.</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>The command creates a Tcl command corresponding to a C function contained in the library. The function must be one that follows the <code>__stdcall</code> calling convention (See <a href="cffi-Concepts.html#::Concepts-Calling conventions" title="Calling conventions">Calling conventions</a>). The only platform where this differs from the C calling convention is 32-bit Windows. On other platforms, this method is a synonym for <a href="cffi-cffi.html#::cffi::Wrapper::function" title="function" class='ruff_cmd'>function</a>.</p>
 <p class='ruff'>See <a href="cffi-cffi.html#::cffi::Wrapper::function" title="function" class='ruff_cmd'>function</a> for other details.</p>
@@ -1654,7 +1730,7 @@ enum flags E {A B C}
 <div class='ruff_synopsis'><span class='ruff_cmd'>WRAPPEROBJ stdcalls</span> <span class='ruff_arg'>fnlist ?args?</span></div>
 <h5 class='ruff'>Parameters</h5><table class='ruff_deflist'>
 <tr><td><nobr><code>fnlist</code></nobr></td><td>List of function definitions.</td></tr>
-<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each function definition has a documentation string element.</td></tr>
+<tr><td><nobr><code>-documented</code></nobr></td><td>Specifies each function definition has a documentation string element. This is ignored unless variable <code>:cffi::enableDocs</code> is set to true at definition time (default is false).</td></tr>
 <tr><td><nobr><code>-ignoremissing</code></nobr></td><td>Do not raise an error if a function is not found.</td></tr>
 </table>
 <h5 class='ruff'>Description</h5><p class='ruff'>This is a wrapper around the <a href="cffi-cffi.html#::cffi::Wrapper::stdcall" title="stdcall" class='ruff_cmd'>stdcall</a> method that provides some syntactic sugar for defining multiple functions. The <code>$fnlist</code> argument has the same form as described for the <a href="cffi-cffi.html#::cffi::Wrapper::functions" title="functions" class='ruff_cmd'>functions</a> method.</p>
@@ -1666,6 +1742,7 @@ enum flags E {A B C}
 <li class='ruff-toc1'><a href='cffi-Concepts.html'>Concepts</a></li>
 <li class='ruff-toc1'><a href='cffi-Cookbook.html'>Cookbook</a></li>
 <li class='ruff-toc1'><a class='ruff-highlight' href='cffi-cffi.html'>cffi</a></li>
+<li class='ruff-toc1'><a href='cffi-Version-history.html'>Version history</a></li>
 <hr><li class='ruff-toc2'><a href='#::cffi-Commands'>Commands</a></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias'><code>alias</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias</span> <span class='ruff_arg'>subcommand ...</span></pre>A command ensemble.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias body'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> body</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias body</span> <span class='ruff_arg'>alias_name</span></pre>Returns the resolved body of an alias.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias clear'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> clear</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias clear</span> </pre>Deletes all aliases from the interpreter
@@ -1673,17 +1750,19 @@ enum flags E {A B C}
 <span class='ruff_cmd'>alias define</span> <span class='ruff_arg'>aliasdefs</span></pre>Defines one or more type aliases.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias delete'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> delete</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias delete</span> <span class='ruff_arg'>pattern</span></pre>Deletes aliases matching a pattern.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias list'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> list</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias list</span> <span class='ruff_arg'>?pattern?</span></pre>Lists aliases.
-</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias load'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> load</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias load</span> <span class='ruff_arg'>alias_set</span></pre>Loads predefined type aliases.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::alias load'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> load</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>alias load</span> <span class='ruff_arg'>alias_set</span></pre>Loads predefined aliases.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::arena'><code>arena</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>arena</span> <span class='ruff_arg'>subcommand ...</span></pre>A command ensemble.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::arena allocate'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> allocate</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>arena allocate</span> <span class='ruff_arg'>sizespec ?tag?</span></pre>Allocates memory in the current arena frame in the memory arena.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::arena new'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> new</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>arena new</span> <span class='ruff_arg'>typespec initializer ?tag?</span></pre>Allocates memory in the current arena for a type and initializes it.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::arena popframe'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> popframe</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>arena popframe</span> </pre>Pops the current frame from the memory arena.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::arena pushframe'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> pushframe</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>arena pushframe</span> <span class='ruff_arg'>?size?</span>
 <span class='ruff_cmd'>arena pushframe</span> <span class='ruff_arg'>size ?tag?</span></pre>Pushes a new stack frame on the memory arena.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::build-info'><code>build-info</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>build-info</span> <span class='ruff_arg'>arg</span></pre>Retrieves information about how the extension build environment.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::call'><code>call</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>call</span> <span class='ruff_arg'>fnptr ?args?</span></pre>Invokes a C function through a function pointer.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::callback'><code>callback</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>callback</span> <span class='ruff_arg'>subcommand ...</span></pre>A command ensemble.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::callback free'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> free</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>callback free</span> <span class='ruff_arg'>cb</span></pre>Frees a callback pointer
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::callback new'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> new</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>callback new</span> <span class='ruff_arg'>protoname cmdprefix error_value</span></pre>Wraps a script level command into a C function
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::dump'><code>dump</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>dump</span> <span class='ruff_arg'>bytes ?args?</span></pre>Returns a human readable representation of a binary string.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::enum'><code>enum</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>enum</span> <span class='ruff_arg'>subcommand ...</span></pre>A command ensemble.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::enum alias'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> alias</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>enum alias</span> <span class='ruff_arg'>enumname enumdefs typedecl</span></pre>Defines a new enumeration and alias of the same name
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::enum clear'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> clear</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>enum clear</span> </pre>Deletes all enumerations from the interpreter
@@ -1702,8 +1781,11 @@ enum flags E {A B C}
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::help alias'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> alias</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>help alias</span> <span class='ruff_arg'>NAME</span></pre>Returns a string describing an <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a> definition.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::help enum'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> enum</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>help enum</span> <span class='ruff_arg'>NAME</span></pre>Returns a string describing an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> definition.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::help function'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> function</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>help function</span> <span class='ruff_arg'>NAME</span></pre>Returns a string describing the syntax and parameter definitions for a CFFI wrapped function.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::help interface'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> interface</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>help interface</span> <span class='ruff_arg'>NAME</span></pre>Returns a string describing an <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::help struct'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> struct</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>help struct</span> <span class='ruff_arg'>NAME</span></pre>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a>.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::help union'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> union</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>help union</span> <span class='ruff_arg'>NAME</span></pre>Returns a string describing field types in a <a href="cffi-cffi.html#::cffi::Union" title="Union" class='ruff_cmd'>Union</a>.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::import'><code>import</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>import</span> <span class='ruff_arg'>subcommand ...</span></pre>A command ensemble.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::import import'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> import</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>import import</span> <span class='ruff_arg'>definition_set</span></pre>Loads the named set of CFFI definitions
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::limits'><code>limits</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>limits</span> <span class='ruff_arg'>type</span></pre>Get the lower and upper limits for an integral base type
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::memory'><code>memory</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>memory</span> <span class='ruff_arg'>subcommand ...</span></pre>A command ensemble.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::memory allocate'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> allocate</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>memory allocate</span> <span class='ruff_arg'>sizespec ?tag?</span></pre>Allocates memory of the specified size
@@ -1758,8 +1840,10 @@ enum flags E {A B C}
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti aliases'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> aliases</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti aliases</span> <span class='ruff_arg'>?PATTERN?</span></pre>Returns a list of <a href="cffi-cffi.html#::cffi::alias" title="alias" class='ruff_cmd'>alias</a> names matching the pattern <code>PATTERN</code>.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti enum'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> enum</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti enum</span> <span class='ruff_arg'>NAME</span></pre>Returns a dictionary with the metadata of an <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> definition.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti enums'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> enums</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti enums</span> <span class='ruff_arg'>?PATTERN?</span></pre>Returns a list of <a href="cffi-cffi.html#::cffi::enum" title="enum" class='ruff_cmd'>enum</a> names matching the pattern <code>PATTERN</code>.
-</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti function'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> function</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti function</span> <span class='ruff_arg'>NAME</span></pre>Returns a dictionary with the metadata of a function definition.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti function'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> function</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti function</span> <span class='ruff_arg'>NAME</span></pre>Returns a dictionary with the metadata of a function or interface method definition.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti functions'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> functions</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti functions</span> <span class='ruff_arg'>?PATTERN?</span></pre>Returns a list of CFFI-wrapped functions matching the pattern <code>PATTERN</code>.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti interface'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> interface</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti interface</span> <span class='ruff_arg'>NAME</span></pre>Returns a dictionary with the metadata of a <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> definition.
+</span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti interfaces'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> interfaces</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti interfaces</span> <span class='ruff_arg'>?PATTERN?</span></pre>Returns a list of <a href="cffi-cffi.html#::cffi::Interface" title="Interface" class='ruff_cmd'>Interface</a> names matching the pattern <code>PATTERN</code>.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti prototypes'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> prototypes</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti prototypes</span> <span class='ruff_arg'>?PATTERN?</span></pre>Returns a list of <a href="cffi-cffi.html#::cffi::prototype" title="prototype" class='ruff_cmd'>prototype</a> names matching the pattern <code>PATTERN</code>.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti struct'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> struct</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti struct</span> <span class='ruff_arg'>NAME</span></pre>Returns a dictionary with the metadata of a <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a> definition.
 </span></li><li class='ruff-toc3 ruff-tip'><a href='cffi-cffi.html#::cffi::rtti structs'><code><span style='visibility:hidden'>&nbsp;&nbsp;&nbsp;</span> structs</code></a><span class='ruff-tiptext'><pre><span class='ruff_cmd'>rtti structs</span> <span class='ruff_arg'>?PATTERN?</span></pre>Returns a list of <a href="cffi-cffi.html#::cffi::Struct" title="Struct" class='ruff_cmd'>Struct</a> names matching the pattern <code>PATTERN</code>.

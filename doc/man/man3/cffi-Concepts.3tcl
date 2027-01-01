@@ -1,7 +1,7 @@
 '\"
 '\" '\" Copyright (c) Ashok P\&. Nadkarni
 '\"
-.TH "Concepts" 3tcl 2\&.1\&.0 "cffi" "Tcl CFFI package"
+.TH "Concepts" 3tcl 3\&.0\&.0 "cffi" "Tcl CFFI package"
 .SH NAME
 Concepts - Commands in namespace Concepts
 .SH ::CONCEPTS
@@ -387,11 +387,7 @@ the tags of the type through which they are created, qualified with a
 scope\&. For example, the pointer returned by a function declared in the
 global namespace
 .PP
-.RS 4n
-.nf
 LIB function get_path pointer\&.PATH {}
-.fi
-.RE
 .PP
 will be tagged with ::PATH\&. On the other hand if the function was
 declared within a namespace ns
@@ -523,7 +519,7 @@ below illustrates this\&.
 .PP
 .RS 4n
 .nf
-% cffi::Wrapper create crtl
+% cffi::Wrapper create crtl "C Runtime"
 ::crtl
 % crtl function dlopen {pointer counted} {path string flags int}
 % crtl function dlclose int {dlptr {pointer dispose}}
@@ -625,8 +621,14 @@ As an alternative to the memory command, the arena command
 implements a memory arena in which frames can be allocated with
 \fI::cffi::arena pushframe\fP\&. Memory blocks can then be allocated within
 the last allocated frame using \fI::cffi::arena allocate\fP\&. These blocks
-are all freed when the frame is deallocated with \fI::cffi::arena
-popframe\fP\&. Multiple calls can be made to \fI::cffi::arena pushframe\fP with
+are all freed when the frame is deallocated with [::cffi::arena
+.PP
+.RS 4n
+.nf
+                                              popframe]\&. Multiple calls can be made to [::cffi::arena pushframe] with
+.fi
+.RE
+.PP
 \fI::cffi::arena popframe\fP freeing the last allocated frame\&. In effect
 this behaves like a software stack and is useful for short-lived storage
 as it is faster and results in less memory fragmentation than the heap
@@ -706,7 +708,12 @@ libc function free void {p {pointer dispose}}
 We need the free function because as stated by the
 get_current_dir_name man page, the returned pointer is malloc'ed and
 has to be freed by the application\&. (Note the use of dispose in the
-parameter declaration as described in \fIPointer safety\fP\&.)
+.PP
+.RS 4n
+.nf
+                                 parameter declaration as described in [Pointer safety]\&.)
+.fi
+.RE
 .PP
 The actual use of the function would involve explicit pointer handling\&.
 .PP
@@ -921,7 +928,7 @@ the \fInovaluechecks\fP annotation for pointer types may be present to indicate 
 \fInullifempty\fP for string, unistring and winstring types\&.
 .TP
 \(bu
-default\&. This specifies a default field value if no value is supplied for the field\&.
+default\&. This specifies a default field value if no value is supplied for the field\&. In the case of integer fields with the default annotation, the string default may be used as a field value to indicate the default value is to be used\&.
 .TP
 \(bu
 structsize\&. This annotation is specific to field type declarations and results in fields being automatically initialized to the size of the struct if no value is supplied in the dictionary value for the struct\&. This annotation cannot be used together the default annotation\&. Note that when structs are used as parameters, fields with this annotation are initialized even when the parameter is an out parameter\&. This is commonly useful in Win32 APIs where output parameters still need a structure size field initialized before passing into the API\&.
@@ -993,7 +1000,7 @@ short s offset=9 size=2
 .RE
 .PP
 Note that packed structs cannot be passed by value to functions\&. This
-is a limitation of the underlying backends, libffi and dyncall\&. This
+is a limitation of the underlying libffi backend\&. The
 combination of passing packed structs by value is very unlikely to
 happen in practice\&.
 .PP
@@ -1064,8 +1071,8 @@ cffi::Union create U {
 The type is then refernced as union\&.U\&.
 .PP
 Unlike structs, the content of a union is not well defined and depends on
-some discriminator outside of the union itself\&. Moreover, underlying
-FFI libraries libffi and dyncall do not directly support passing of
+some discriminator outside of the union itself\&. Moreover, the backend
+FFI library libffi does not directly support passing of
 unions to and from functions\&. Thus the union type has certain limitations:
 .TP
 \(bu
@@ -1339,7 +1346,12 @@ level return values are constructed by dereferencing the returned
 pointer as character strings\&. Since the underlying pointer is not
 available, any storage cannot be freed and these types should only be
 used as the return type in cases where that is not needed (for example,
-when the function returns pointers to static strings)\&.
+.PP
+.RS 4n
+.nf
+                                                       when the function returns pointers to static strings)\&.
+.fi
+.RE
 .PP
 Returning structs from functions is only supported by the libffi
 backend\&.
@@ -1389,7 +1401,13 @@ In addition arguments may be passed to the function either by value or
 by reference where the pointer to the value is passed\&. Parameters that
 are pure input are normally passed by value\&. In some cases, functions
 take even pure input arguments by reference, (for example large
-structures)\&. In such cases, the CFFI parameter declaration should have
+.PP
+.RS 4n
+.nf
+                                          structures)\&. In such cases, the CFFI parameter declaration should have
+.fi
+.RE
+.PP
 the byref annotation to indicate that a pointer to the value should be
 passed and not the value itself\&. Note that arrays are always passed by
 reference in C so array types do not need to be explicitly annotated
@@ -1472,7 +1490,7 @@ The enum annotation may be used for integer types\&. It has an associated argume
 The bitmask annotation may be used for integer types\&. For in and inout parameters with this annotation accept a list of integer values and perform a bit-wise OR operation on these passing the result to the function\&. If the parameter also has the enum annotation the list may contain enumeration member names as well\&. Correspondingly, the output values for out and inout are converted to a list of enumeration member names with the last element being the integer value itself\&. This annotation should be used with enumerations whose values are bit flags\&.
 .TP
 \(bu
-The default annotation may be used for pure input parameters\&. The associated value is passed to the function if an argument is not explicitly supplied\&. The annotation comprises of a list of two elements, the first being the annotation default and the second being the value to use\&. As for Tcl procs, if a default is specified for a parameter, all subsequent parameters must also have a default specified\&.
+The default annotation may be used for pure input parameters\&. The associated value is passed to the function if an argument is not explicitly supplied\&. The annotation comprises of a list of two elements, the first being the annotation default and the second being the value to use\&. As for Tcl procs, if a default is specified for a parameter, all subsequent parameters must also have a default specified\&. In the case of integer parameters with the default annotation, the string default may be passed in an invocation to indicate the default value is to be used as the argument\&. This is convenient when the default value is to be used for a parameter in a call that has additional non-default arguments\&.
 .TP
 \(bu
 For in parameters, the nullifempty annotation is available only for types string, unistring, winstring, binary and struct\&. If present, a NULL pointer is passed into the C function if the passed argument is an empty string in the case of string, unistring and winstring, and an empty dictionary in the case of struct\&. This facility is useful for API's where NULL pointers signify default options\&. Note that the binary type always has nullifempty implied even if not explicitly specified\&. For out and inout parameters, nullifempty may be specified for other types as well\&. In this case, if the name of the variable passed to hold the output is the empty string, the corresponding function argument pointer is passed as NULL\&.

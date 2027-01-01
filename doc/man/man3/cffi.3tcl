@@ -1,28 +1,16 @@
 '\"
 '\" '\" Copyright (c) Ashok P\&. Nadkarni
 '\"
-.TH "cffi" 3tcl 2\&.1\&.0 "cffi" "Tcl CFFI package"
+.TH "cffi" 3tcl 3\&.0\&.0 "cffi" "Tcl CFFI package"
 .SH NAME
 Introduction - Tcl CFFI package
 .SH "GETTING STARTED"
-.PP
-This package implements a \fIforeign function interface\fP (FFI) for Tcl\&.
 .SH OVERVIEW
 .PP
+The cffi package implements a \fIforeign function interface\fP (FFI) for Tcl\&.
 A FFI provides the ability for Tcl to invoke, with some limitations,
 arbitrary functions from any dynamically linked shared library without
 having to write C code\&.
-.PP
-Calling a C function from a shared library using cffi involves
-.TP
-\(bu
-Loading the library into the process by instantiating a \fI::cffi::Wrapper\fP object\&.
-.TP
-\(bu
-Defining commands that wrap the C functions of interest through method calls on the \fIWrapper\fP object\&.
-.TP
-\(bu
-Invoking the wrapped commands as any other Tcl commands\&.
 .PP
 This page provides an introduction to the package\&. Details are described
 in
@@ -38,7 +26,7 @@ Provides recipes for converting C declarations to CFFI declarations\&.
 Reference documentation for commands in the ::cffi namespace\&.
 .RE
 .PP
-Some tutorial material is available at \fImagicsplat\fP [URL: https://www\&.magicsplat\&.com/blog/tags/cffi/]
+Some tutorial material is available in the \fImagicsplat blog\fP [URL: https://www\&.magicsplat\&.com/blog/tags/cffi/]
 and the \fIexamples\fP [URL: https://github\&.com/apnadkarni/tcl-cffi/tree/main/examples]
 directory in the repository\&.
 .SH DOWNLOADS
@@ -51,18 +39,19 @@ Binary distributions can be extracted into any directory present in
 Tcl's auto_path variable\&.
 .PP
 For instructions on building and installing from source, see the BUILD\&.md
-file in the source distribution\&. The package can be built with one of two
-back end libraries that implement FFI functionality:
-.TP
-\(bu
-\fIlibffi\fP [URL: http://sourceware\&.org/libffi/]
-.TP
-\(bu
-\fIdyncall\fP [URL: https://dyncall\&.org]
-.PP
-The selection of the back end library to use is made at build time as described
-in the build instructions\&. Also see \fILimitations\fP\&.
+file in the source distribution\&.
 .SH "QUICK START"
+.PP
+Calling a C function from a shared library using cffi involves
+.TP
+\(bu
+Loading the library into the process by instantiating a \fI::cffi::Wrapper\fP object\&.
+.TP
+\(bu
+Defining commands that wrap the C functions of interest through method calls on the \fIWrapper\fP object\&.
+.TP
+\(bu
+Invoking the wrapped commands as any other Tcl commands\&.
 .PP
 The following examples illustrate basic usage of the package\&. Most examples
 use Windows as they have standard system libraries in known locations\&. The
@@ -459,7 +448,7 @@ struct and using direct memory allocation\&.
 0x000001E53EAB8F90^RECT
 % GetWindowRectAsPointer $win $praw
 1
-% binary scan [cffi::memory tobinary $praw 16] iiii left top right bottom
+% binary scan [::cffi::memory tobinary $praw 16] iiii left top right bottom
 4
 % puts [list $left $top $right $bottom]
 0 0 1920 1080
@@ -469,7 +458,7 @@ struct and using direct memory allocation\&.
 .PP
 In the above fragment, cffi::memory allocate is used to allocate memory
 tagged as RECT\&. Note that this does \fBnot\fP require that the \fBstruct\fP
-RECT have been previously defined\&. The cffi::memory tobinary command
+RECT have been previously defined\&. The ::cffi::memory tobinary command
 is then used to convert the allocated memory content to a Tcl binary string\&.
 .PP
 The use of struct definitions is to be preferred to this raw memory access
@@ -732,8 +721,9 @@ kernel stdcalls {
 }
 .fi
 .RE
+.SS "IMPORTING TYPES"
 .PP
-As a further convenience, the \fI::cffi::alias load\fP command defines commonly
+As a convenience, the \fI::cffi::import\fP command defines commonly
 useful typedefs including cross-platform ones such as size_t as well
 as platform-specific ones such as HANDLE, DWORD etc\&. on Windows\&.
 .SS "MEMORY UTILITIES"
@@ -742,7 +732,11 @@ There are times when an application is forced to drop down to raw C pointer
 and memory manipulation\&. The memory and pointer command ensembles implement
 functionality useful for this purpose\&. See the reference documentation for
 a description\&.
-.SS INTROSPECTION
+.SS "DEVELOPMENT UTILITIES"
+.PP
+Several commands are targeted for use during development\&.
+.PP
+\fBIntrospection\fR
 .PP
 Introspection is possible through the \fI::cffi::rtti\fP command which returns
 metadata for various program element types\&.
@@ -756,6 +750,8 @@ Type function Name HeapAlloc Params {{Name heapPtr Type {pointer\&.::HEAP in}} {
 .fi
 .RE
 .PP
+\fBInteractive help\fR
+.PP
 As an aid during interactive development, the \fI::cffi::help\fP command makes
 the same information available in a more friendly format\&.
 .PP
@@ -768,13 +764,20 @@ flags: uint in
 size: ulonglong in
 .fi
 .RE
+.PP
+Documentation strings can also be associated with functions, structs and
+interface and interface methdods\&. If defined, both help and rtti include
+it in their result\&. Note that documentation strings are ignored unless
+the ::cffi::enableDocs variable, which defaults to false, is true at
+definition time\&.
+.PP
+\fBInspecting binary data\fR
+.PP
+The \fI::cffi::dump\fP command returns human readable representation of binary
+strings in various formats\&. This can be used in conjunction with the
+\fI::cffi::memory tobinary\fP command to inspect memory\&.
 .SS LIMITATIONS
 .PP
-Each backend has some limitations in terms of passing of structs by value\&.
-.TP
-\(bu
-The libffi backend cannot pass or return structs by value if they or a nested field contains arrays\&.
-.TP
-\(bu
-The dyncall backend only supports passing and return of structs by value on x64 platforms\&.
+The libffi backend cannot pass or return unions by value\&. The same limitation
+applies to structs if they or a nested field contains arrays\&.
 

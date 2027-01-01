@@ -184,7 +184,9 @@ namespace eval Concepts {
 
         Arrays are declared as
 
+        ```
         TYPE[N]
+        ```
 
         where `N` is a positive integer indicating the number of elements
         in an array of values of type `TYPE`. At the script level, arrays
