@@ -70,8 +70,11 @@ namespace eval ${NS}::test {
 
     test build-info-1 {build-info version} -body {
         cffi::build-info version
-    } -result $expected_version
+    } -result [join [lrange [split $expected_version .] 0 1] .]
 
+    test build-info-2 {build-info patchlevel} -body {
+        cffi::build-info patchlevel
+    } -result $expected_version
 }
 
 ::tcltest::cleanupTests
