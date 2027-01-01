@@ -10,6 +10,7 @@ on:
         options:
           - '["core-9-0-0"]'
           - '["core-9-0-5"]'
+          - '["core-9-1-0"]'
           - '["main"]'
           - '["core-9-0-branch"]'
           - '["core-9-1-branch"]'
