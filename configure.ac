@@ -150,12 +150,16 @@ TEA_PUBLIC_TCL_HEADERS
 # cffi specific configuration
 #--------------------------------------------------------------------
 
-AC_MSG_CHECKING([which library to use for foreign function calls])
+# libffi is the only supported backend. --with-libffi is accepted for
+# backward compatibility but deliberately has no help string.
+AC_ARG_WITH([libffi], [],
+            [AS_IF([test "x$with_libffi" != xyes],
+                   [AC_MSG_ERROR([libffi is required; --without-libffi and --with-libffi=$with_libffi are not supported.])])])
 
-AC_ARG_WITH([libffi],
-            AS_HELP_STRING([--with-libffi],
-                           [use libffi for foreign function calls [--with-libffi=yes]]),
-            [], [with_libffi=default])
+# dyncall is no longer supported. --without-dyncall is harmless.
+AC_ARG_WITH([dyncall], [],
+            [AS_IF([test "x$with_dyncall" != xno],
+                   [AC_MSG_ERROR([dyncall is no longer supported. cffi now uses only libffi.])])])
 
 # On platforms other than MinGW64, default to linking libffi as shared as
 # some platforms do not ship libffi static libraries with -fPIC causing
@@ -175,26 +179,6 @@ AC_ARG_ENABLE([staticffi],
               AS_HELP_STRING([--disable-staticffi],
                              [statically link ffi library [--enable-staticffi]]),
 	      [], [enable_staticffi=$cffi_cv_mingw_w64])
-
-AC_ARG_WITH([dyncall],
-            AS_HELP_STRING([--with-dyncall],
-                           [use dyncall for foreign function calls [--with-dyncall=no]]),
-            [], [with_dyncall=default])
-
-
-# Either of libffi or dyncall might be used.
-AS_CASE([$with_libffi,$with_dyncall],
-        [no,no],[AC_MSG_ERROR([Please, enable exactly one of --with-libffi or --with-dyncall.])],
-        [default,default],[AS_VAR_SET([with_libffi], [yes])],
-        [no,default],[AS_VAR_SET([with_dyncall], [yes])],
-        [default,no],[AS_VAR_SET([with_libffi], [yes])],
-        [default,yes],[], dnl continue
-        [yes,default],[], dnl continue
-        [no,yes],[], dnl continue
-        [yes,no],[], dnl continue
-        [AC_MSG_ERROR([Please, enable exactly one of --with-libffi or --with-dyncall.])])
-
-AS_VAR_IF([with_libffi], [yes], [AC_MSG_RESULT([libffi])], [AC_MSG_RESULT([dyncall])])
 
 # Warn user if tclh submodule is not present.
 AC_MSG_CHECKING([for the tclh submodule])
@@ -235,35 +219,19 @@ TEA_ADD_CFLAGS([-std=gnu99])
 AC_CONFIG_COMMANDS_PRE(
     [# Must define -DFFI_BUILDING when linking statically, see commentary of FFI_API
      # in ffi.h for details.
-     AS_VAR_IF([with_libffi], [yes],
-        [AS_VAR_IF([enable_staticffi], [yes],
-            [AS_VAR_APPEND([DEFS], [" -DFFI_BUILDING=static"])])])])
+     AS_VAR_IF([enable_staticffi], [yes],
+        [AS_VAR_APPEND([DEFS], [" -DFFI_BUILDING=static"])])])
 
-AS_VAR_IF([with_libffi], [yes],
-    [AC_DEFINE([CFFI_USE_LIBFFI], 1, [Use libffi for foreign function calls])
-     dnl Do not try to guess static linking absolute path if LIBFFI_LIBS was
-     dnl explicitely given.
-     AS_VAR_SET_IF([LIBFFI_LIBS], [],
-                   [AS_VAR_IF([enable_staticffi], [yes],
-                              [AS_VAR_SET([LIBFFI_LIBS], ["-Wl,-Bstatic -lffi -Wl,-Bdynamic"])],
-                              [AS_VAR_SET([LIBFFI_LIBS], ["-lffi"])]
-                             )
-                   ])
-     TEA_ADD_INCLUDES([$LIBFFI_CFLAGS])
-     TEA_ADD_SOURCES([generic/tclCffiLibffi.c])
-     TEA_ADD_LIBS([$LIBFFI_LIBS])])
-
-dnl See with_libffi comments above.
-AS_VAR_IF([with_dyncall], [yes],
-    [AC_DEFINE([CFFI_USE_DYNCALL], 1, [Use dyncalls for foreign function calls])
-     dnl When DYNCALL_LIBS
-     TEA_ADD_CFLAGS([-DCFFI_USE_DYNCALL])
-     TEA_ADD_INCLUDES([$DYNCALL_CFLAGS])
-     TEA_ADD_SOURCES([generic/tclCffiDyncall.c])
-     TEA_ADD_LIBS([-ldynload_s -ldyncall_s -ldyncallback_s])])
-
-
-
+AC_DEFINE([CFFI_USE_LIBFFI], 1, [Use libffi for foreign function calls])
+dnl Do not try to guess static linking absolute path if LIBFFI_LIBS was
+dnl explicitly given.
+AS_VAR_SET_IF([LIBFFI_LIBS], [],
+              [AS_VAR_IF([enable_staticffi], [yes],
+                         [AS_VAR_SET([LIBFFI_LIBS], ["-Wl,-Bstatic -lffi -Wl,-Bdynamic"])],
+                         [AS_VAR_SET([LIBFFI_LIBS], ["-lffi"])])])
+TEA_ADD_INCLUDES([$LIBFFI_CFLAGS])
+TEA_ADD_SOURCES([generic/tclCffiLibffi.c])
+TEA_ADD_LIBS([$LIBFFI_LIBS])
 
 #--------------------------------------------------------------------
 # Set the default compiler switches based on the --enable-symbols option.

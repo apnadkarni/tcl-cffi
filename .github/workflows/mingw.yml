@@ -49,16 +49,6 @@ on:
         required: false
         default: true
         type: boolean
-      with-dyncall: # Build with dyncall
-        description: 'Build dyncall version'
-        required: false
-        default: true
-        type: boolean
-      with-libffi: # Build with libffi
-        description: 'Build libffi version'
-        required: false
-        default: true
-        type: boolean
 
 jobs:
   build:
@@ -102,36 +92,14 @@ jobs:
         target-arch: ${{ matrix.msystem }}
 
     - name: Install libffi
-      if: inputs.with-libffi
       run: |
         pacman --sync --refresh --needed --noconfirm  ${MINGW_PACKAGE_PREFIX}-libffi
 
-    - name: Install dyncall
-      if: inputs.with-dyncall
-      run: |
-        wget https://dyncall.org/r1.4/dyncall-1.4.tar.gz
-        tar xf dyncall-1.4.tar.gz
-        cd dyncall-1.4
-        mkdir build
-        cd build
-        ../configure --prefix=${{ env.TCLGA_EXTRAS }}
-        make
-        make install
-
     - name: Build with libffi extension
-      if: inputs.with-libffi
       uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         toolchain: 'msys2'
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}
 
-    - name: Build with dyncall extension
-      if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v3-dev
-      with:
-        toolchain: 'msys2'
-        build-subdir: 'build-with-dyncall'
-        run-tests: ${{ inputs.run-tests }}
-        config-opts: 'LDFLAGS=-L${{ env.TCLGA_EXTRAS }}/lib CPPFLAGS=-I${{ env.TCLGA_EXTRAS }}/include --with-dyncall'
 

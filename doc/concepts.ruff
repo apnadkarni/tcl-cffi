@@ -78,27 +78,27 @@ namespace eval Concepts {
         and contexts in which they are allowed.
 
         `bitmask` - The parameter, function return or field value is treated
-          as an integer formed by a bitwise-OR of a list of integer values.
+        as an integer formed by a bitwise-OR of a list of integer values.
         `byref` - The parameter or function return value is passed or returned
-          by reference.
+        by reference.
         `counted` - The parameter or function return is a reference
-          counted pointer whose validity is checked. See [Pointer safety].
+        counted pointer whose validity is checked. See [Pointer safety].
         `default` - Specifies a default value to use for a parameter or field.
         `discard` - Specifies that an function return value be discarded and
-          empty result returned.
+        empty result returned.
         `dispose` - The parameter is a pointer that is unregistered irrespective of
-          function return status. See [Pointer safety].
+        function return status. See [Pointer safety].
         `disposeonsuccess` - The parameter is a pointer that is disposed only if
-          function returns successfully. See [Pointer safety].
+        function returns successfully. See [Pointer safety].
         `enum` - The parameter, return value or field is an enumeration.
         `errno` - If the function return value indicates an error condition, the
-          error code is available via the C RTL `errno` variable.
+        error code is available via the C RTL `errno` variable.
         `in` - marks a parameter passed to a function as input to the function.
-          See [Input and output parameters].
+        See [Input and output parameters].
         `inout` - marks a parameter passed to a function as both input and output.
-          See [Input and output parameters].
+        See [Input and output parameters].
         `lasterror` - If the function return value indicates an error condition, the
-          error code is available via the Windows `GetLastError` API.
+        error code is available via the Windows `GetLastError` API.
         `multisz` - The value is a concatenation of multiple nul-terminated strings
         with an empty string indicating the end. (Windows MULTI_SZ format)
         `nonnegative` - Raise an exception if the function return value is negative.
@@ -106,28 +106,28 @@ namespace eval Concepts {
         `novaluechecks` - Disable value validity checks. The checks depend on the
         value type. See discussion of specific types for its semantics.
         `nullifempty` - Treat an empty string or struct dictionary value passed
-          as function argument or struct field as a NULL pointer. See [Strings
-          as NULL pointers]. In the case of out or inout parameters, specifies
-          that if the variable name passed as the argument is the empty string,
-          a NULL pointer should be passed as the function argument.
+        as function argument or struct field as a NULL pointer. See [Strings
+                                                                     as NULL pointers]. In the case of out or inout parameters, specifies
+        that if the variable name passed as the argument is the empty string,
+        a NULL pointer should be passed as the function argument.
         `nullok` - Deprecated. Alias for `novaluechecks`.
         `onerror` - Specifies an error handler if a function return value indicates
-          an error condition.
+        an error condition.
         `out` - marks a parameter as output-only from a function.
-          See [Input and output parameters].
+        See [Input and output parameters].
         `pinned` - The parameter or function return is a reference
         pinned pointer whose validity is checked. See [Pointer safety].
         `positive` - Raise an exception if a function return value is negative or
-          zero.
+        zero.
         `retval` - Marks the parameter as an output parameter whose value is
-          to be returned as the result of the function. See [Output parameters as function result].
+        to be returned as the result of the function. See [Output parameters as function result].
         `storealways` - Treat an output parameter as valid regardless of
-         any error indications from the function call.
+        any error indications from the function call.
         `storeonerror` - Treat an output parameter as valid only in the presence
-          of error indication from a function call.
+        of error indication from a function call.
         `structsize` - Default a field value to the size of the containing struct.
         `unsafe` - Do not do any pointer validation on a parameter, return value
-          or field. See [Pointer safety].
+        or field. See [Pointer safety].
         `winerror` - Treat the function return value as a Windows status code.
         `zero` - Raise an exception if a function return value is not zero.
 
@@ -184,7 +184,7 @@ namespace eval Concepts {
 
         Arrays are declared as
 
-            TYPE[N]
+        TYPE[N]
 
         where `N` is a positive integer indicating the number of elements
         in an array of values of type `TYPE`. At the script level, arrays
@@ -301,7 +301,7 @@ namespace eval Concepts {
         scope. For example, the pointer returned by a function declared in the
         global namespace
 
-            LIB function get_path pointer.PATH {}
+        LIB function get_path pointer.PATH {}
 
         will be tagged with `::PATH`. On the other hand if the function was
         declared within a namespace `ns`
@@ -521,7 +521,7 @@ namespace eval Concepts {
         [::cffi::arena pushframe]. Memory blocks can then be allocated within
         the last allocated frame using [::cffi::arena allocate]. These blocks
         are all freed when the frame is deallocated with [::cffi::arena
-        popframe]. Multiple calls can be made to [::cffi::arena pushframe] with
+                                                          popframe]. Multiple calls can be made to [::cffi::arena pushframe] with
         [::cffi::arena popframe] freeing the last allocated frame. In effect
         this behaves like a software stack and is useful for short-lived storage
         as it is faster and results in less memory fragmentation than the heap
@@ -591,7 +591,7 @@ namespace eval Concepts {
         pointer to strings can be declared as `out` parameters of type `string`,
         `unistring` or `winstring` in the limited case where the stored pointer
         does not need to be disposed of (e.g. a pointer to a statically
-        allocated string is being returned). In the general case, these
+                                         allocated string is being returned). In the general case, these
         parameters have to be declared as pointers so they can be freed or
         otherwise disposed.
 
@@ -626,7 +626,7 @@ namespace eval Concepts {
         We need the `free` function because as stated by the
         `get_current_dir_name` man page, the returned pointer is malloc'ed and
         has to be freed by the application. (Note the use of `dispose` in the
-        parameter declaration as described in [Pointer safety].)
+                                             parameter declaration as described in [Pointer safety].)
 
         The actual use of the function would involve explicit pointer handling.
 
@@ -896,7 +896,7 @@ namespace eval Concepts {
         ```
 
         Note that packed structs cannot be passed by value to functions. This
-        is a limitation of the underlying backends, `libffi` and `dyncall`. This
+        is a limitation of the underlying `libffi` backend. The
         combination of passing packed structs by value is very unlikely to
         happen in practice.
 
@@ -956,8 +956,8 @@ namespace eval Concepts {
         The type is then refernced as `union.U`.
 
         Unlike structs, the content of a union is not well defined and depends on
-        some discriminator outside of the union itself. Moreover, underlying
-        FFI libraries `libffi` and `dyncall` do not directly support passing of
+        some discriminator outside of the union itself. Moreover, the backend
+        FFI library `libffi` does not directly support passing of
         unions to and from functions. Thus the union type has certain limitations:
 
         * The `union` type can only be used as the type of a field in a struct
@@ -1220,7 +1220,7 @@ namespace eval Concepts {
         pointer as character strings. Since the underlying pointer is not
         available, any storage cannot be freed and these types should only be
         used as the return type in cases where that is not needed (for example,
-        when the function returns pointers to static strings).
+                                                                   when the function returns pointers to static strings).
 
         Returning structs from functions is only supported by the `libffi`
         backend.
@@ -1251,7 +1251,7 @@ namespace eval Concepts {
         `lasterror`, `winerror` and `onerror` may be specified for integer types
         and with the exception of `winerror` for `pointer`, `string`,
         `unistring` and `winstring` types. (Remember that `string`, `unistring`
-        and `winstring` are both pointers under the covers.) For integer types
+                                            and `winstring` are both pointers under the covers.) For integer types
         they require one of the above error checking annotations to also be
         present to have effect.
 
@@ -1296,7 +1296,7 @@ namespace eval Concepts {
         by reference where the pointer to the value is passed. Parameters that
         are pure input are normally passed by value. In some cases, functions
         take even pure input arguments by reference, (for example large
-        structures). In such cases, the CFFI parameter declaration should have
+                                                      structures). In such cases, the CFFI parameter declaration should have
         the `byref` annotation to indicate that a pointer to the value should be
         passed and not the value itself. Note that arrays are always passed by
         reference in C so array types do not need to be explicitly annotated
@@ -1341,7 +1341,7 @@ namespace eval Concepts {
         - can be placed on at most one parameter declaration for a function
         - the function return value must be `void` or an integral type
         - for integral return types, one of the [error checking
-        annotation][Error annotations] for integer types must also be present.
+                                                 annotation][Error annotations] for integer types must also be present.
         These are used for checking the original return value from the C
         function as always, and not the parameter output value.
 

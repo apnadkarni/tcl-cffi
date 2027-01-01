@@ -33,14 +33,7 @@ set start_page {
     Tcl's `auto_path` variable.
 
     For instructions on building and installing from source, see the `BUILD.md`
-    file in the source distribution. The package can be built with one of two
-    back end libraries that implement FFI functionality:
-
-    - [`libffi`](http://sourceware.org/libffi/)
-    - [`dyncall`](https://dyncall.org)
-
-    The selection of the back end library to use is made at build time as described
-    in the build instructions. Also see [Limitations].
+    file in the source distribution.
 
     ## Quick start
 
@@ -718,12 +711,8 @@ set start_page {
 
     ### Limitations
 
-    Each backend has some limitations in terms of passing of structs by value.
+    The `libffi` backend cannot pass or return unions by value. The same limitation
+    applies to structs if they or a nested field contains arrays.
 
-    * The `libffi` backend cannot pass or return structs by value if they or
-    a nested field contains arrays.
-
-    * The `dyncall` backend only supports passing and return of structs by
-    value on x64 platforms.
 }
 

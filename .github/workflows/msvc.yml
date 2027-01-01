@@ -46,16 +46,6 @@ on:
         required: false
         default: true
         type: boolean
-      with-dyncall: # Build with dyncall
-        description: 'Build dyncall version'
-        required: false
-        default: true
-        type: boolean
-      with-libffi: # Build with libffi
-        description: 'Build libffi version'
-        required: false
-        default: true
-        type: boolean
 
 jobs:
   build:
@@ -93,49 +83,14 @@ jobs:
         toolchain: 'vc'
 
     - name: Install libffi
-      if: inputs.with-libffi
       shell: cmd
       run: |
         %VCPKG_INSTALLATION_ROOT%\vcpkg install libffi:${{ matrix.target-arch }}-windows-static-md
 
-    - name: Cache dyncall
-      if: inputs.with-dyncall
-      id: dyncall-msvc-cache
-      uses: actions/cache@v6
-      with:
-        path: C:/dyncall/msvc/${{ matrix.target-arch }}
-        key: ${{ runner.os }}-${{ matrix.runner-os }}-dyncall-msvc-${{ matrix.target-arch }}
-
-    - name: Install dyncall
-      if: inputs.with-dyncall && steps.dyncall-msvc-cache.outputs.cache-hit != 'true'
-      shell: cmd
-      run: |
-        curl https://dyncall.org/r1.4/dyncall-1.4.zip --output dyncall-1.4.zip
-        7z x dyncall-1.4.zip
-        cd dyncall-1.4
-        mkdir build-msvc-${{ matrix.target-arch }}
-        cd build-msvc-${{ matrix.target-arch }}
-        cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=C:\dyncall\msvc\${{ matrix.target-arch }} -G"NMake Makefiles" ..
-        cd ..
-        cmake --build build-msvc-${{ matrix.target-arch }} --config Release
-        cmake --build build-msvc-${{ matrix.target-arch }} --config Release --target install
-
     - name: Make with libffi
-      if: inputs.with-libffi
       uses: apnadkarni/tcl-build-extension@v3-dev
       with:
         toolchain: 'vc'
         run-tests: ${{ inputs.run-tests }}
         make-opts: "EXTDIR=%VCPKG_INSTALLATION_ROOT%\\installed\\${{ matrix.target-arch }}-windows-static-md"
         test-opts: "EXTDIR=%VCPKG_INSTALLATION_ROOT%\\installed\\${{ matrix.target-arch }}-windows-static-md"
-
-    - name: Make with dyncall
-      if: inputs.with-dyncall
-      uses: apnadkarni/tcl-build-extension@v3-dev
-      with:
-        toolchain: 'vc'
-        run-tests: ${{ inputs.run-tests }}
-        make-opts: "OPTS=dyncall EXTDIR=c:\\dyncall\\msvc\\${{ matrix.target-arch }}"
-        test-opts: "OPTS=dyncall EXTDIR=c:\\dyncall\\msvc\\${{ matrix.target-arch }}"
-
-

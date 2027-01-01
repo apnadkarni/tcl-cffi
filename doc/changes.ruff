@@ -27,8 +27,7 @@ namespace eval {Version history} {
 
         - *Incompatibility* Minimum Tcl version is 9.0. For 8.x use cffi 2.0.
 
-        - Libffi is now dynamically bound by default on builds other than the
-        nmake Visual C++ build.
+        - Libffi is now dynamically bound by default except on Windows.
 
         - The dyncall library is no longer supported.
 

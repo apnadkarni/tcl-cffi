@@ -1,8 +1,8 @@
 # Tcl cffi package
 
 The Tcl `cffi` package permits calling C functions in shared libraries from
-within Tcl scripts via either the `libffi` or `dyncall` open source libraries.
-The package requires Tcl 9.0+.
+within Tcl scripts via the `libffi` open source library. The package requires
+Tcl 9.0+.
 
 The source repository is at https://github.com/apnadkarni/tcl-cffi.
 

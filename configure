@@ -771,8 +771,8 @@ with_tcl
 with_tcl8
 with_tclinclude
 with_libffi
-enable_staticffi
 with_dyncall
+enable_staticffi
 enable_threads
 enable_shared
 enable_stubs
@@ -1425,10 +1425,7 @@ Optional Packages:
                           (tclConfig.sh)
   --with-tcl8             Compile for Tcl8 in Tcl9 environment
   --with-tclinclude       directory containing the public Tcl header files
-  --with-libffi           use libffi for foreign function calls
-                          [--with-libffi=yes]
-  --with-dyncall          use dyncall for foreign function calls
-                          [--with-dyncall=no]
+
 
 Some influential environment variables:
   CC          C compiler command
@@ -5781,16 +5778,28 @@ printf "%s\n" "${ac_cv_c_tclh}" >&6; }
 # cffi specific configuration
 #--------------------------------------------------------------------
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which library to use for foreign function calls" >&5
-printf %s "checking which library to use for foreign function calls... " >&6; }
-
+# libffi is the only supported backend. --with-libffi is accepted for
+# backward compatibility but deliberately has no help string.
 
 # Check whether --with-libffi was given.
 if test ${with_libffi+y}
 then :
-  withval=$with_libffi;
-else $as_nop
-  with_libffi=default
+  withval=$with_libffi; if test "x$with_libffi" != xyes
+then :
+  as_fn_error $? "libffi is required; --without-libffi and --with-libffi=$with_libffi are not supported." "$LINENO" 5
+fi
+fi
+
+
+# dyncall is no longer supported. --without-dyncall is harmless.
+
+# Check whether --with-dyncall was given.
+if test ${with_dyncall+y}
+then :
+  withval=$with_dyncall; if test "x$with_dyncall" != xno
+then :
+  as_fn_error $? "dyncall is no longer supported. cffi now uses only libffi." "$LINENO" 5
+fi
 fi
 
 
@@ -5836,48 +5845,6 @@ else $as_nop
   enable_staticffi=$cffi_cv_mingw_w64
 fi
 
-
-
-# Check whether --with-dyncall was given.
-if test ${with_dyncall+y}
-then :
-  withval=$with_dyncall;
-else $as_nop
-  with_dyncall=default
-fi
-
-
-
-# Either of libffi or dyncall might be used.
-case $with_libffi,$with_dyncall in #(
-  no,no) :
-    as_fn_error $? "Please, enable exactly one of --with-libffi or --with-dyncall." "$LINENO" 5 ;; #(
-  default,default) :
-    with_libffi=yes ;; #(
-  no,default) :
-    with_dyncall=yes ;; #(
-  default,no) :
-    with_libffi=yes ;; #(
-  default,yes) :
-     ;; #(
-          yes,default) :
-     ;; #(
-          no,yes) :
-     ;; #(
-          yes,no) :
-     ;; #(
-  *) :
-            as_fn_error $? "Please, enable exactly one of --with-libffi or --with-dyncall." "$LINENO" 5 ;;
-esac
-
-if test "x$with_libffi" = xyes
-then :
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: libffi" >&5
-printf "%s\n" "libffi" >&6; }
-else $as_nop
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: dyncall" >&5
-printf "%s\n" "dyncall" >&6; }
-fi
 
 # Warn user if tclh submodule is not present.
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for the tclh submodule" >&5
@@ -8864,12 +8831,10 @@ printf "%s\n" "no" >&6; }
 
 
 
-if test "x$with_libffi" = xyes
-then :
 
 printf "%s\n" "#define CFFI_USE_LIBFFI 1" >>confdefs.h
 
-               if test ${LIBFFI_LIBS+y}
+if test ${LIBFFI_LIBS+y}
 then :
 
 else $as_nop
@@ -8878,9 +8843,7 @@ then :
   LIBFFI_LIBS="-Wl,-Bstatic -lffi -Wl,-Bdynamic"
 else $as_nop
   LIBFFI_LIBS="-lffi"
-
 fi
-
 fi
 
     vars="$LIBFFI_CFLAGS"
@@ -8933,74 +8896,6 @@ fi
 	fi
 	PKG_LIBS="$PKG_LIBS $i"
     done
-
-
-fi
-
-if test "x$with_dyncall" = xyes
-then :
-
-printf "%s\n" "#define CFFI_USE_DYNCALL 1" >>confdefs.h
-
-
-    PKG_CFLAGS="$PKG_CFLAGS -DCFFI_USE_DYNCALL"
-
-
-
-    vars="$DYNCALL_CFLAGS"
-    for i in $vars; do
-	PKG_INCLUDES="$PKG_INCLUDES $i"
-    done
-
-
-
-    vars="generic/tclCffiDyncall.c"
-    for i in $vars; do
-	case $i in
-	    \$*)
-		# allow $-var names
-		PKG_SOURCES="$PKG_SOURCES $i"
-		PKG_OBJECTS="$PKG_OBJECTS $i"
-		;;
-	    *)
-		# check for existence - allows for generic/win/unix VPATH
-		# To add more dirs here (like 'src'), you have to update VPATH
-		# in Makefile.in as well
-		if test ! -f "${srcdir}/$i" -a ! -f "${srcdir}/generic/$i" \
-		    -a ! -f "${srcdir}/win/$i" -a ! -f "${srcdir}/unix/$i" \
-		    -a ! -f "${srcdir}/macosx/$i" \
-		    ; then
-		    as_fn_error $? "could not find source file '$i'" "$LINENO" 5
-		fi
-		PKG_SOURCES="$PKG_SOURCES $i"
-		# this assumes it is in a VPATH dir
-		i=`basename $i`
-		# handle user calling this before or after TEA_SETUP_COMPILER
-		if test x"${OBJEXT}" != x ; then
-		    j="`echo $i | sed -e 's/\.[^.]*$//'`.${OBJEXT}"
-		else
-		    j="`echo $i | sed -e 's/\.[^.]*$//'`.\${OBJEXT}"
-		fi
-		PKG_OBJECTS="$PKG_OBJECTS $j"
-		;;
-	esac
-    done
-
-
-
-
-    vars="-ldynload_s -ldyncall_s -ldyncallback_s"
-    for i in $vars; do
-	if test "${TEA_PLATFORM}" = "windows" -a "$GCC" = "yes" ; then
-	    # Convert foo.lib to -lfoo for GCC.  No-op if not *.lib
-	    i=`echo "$i" | sed -e 's/^\([^-].*\)\.[lL][iI][bB]$/-l\1/'`
-	fi
-	PKG_LIBS="$PKG_LIBS $i"
-    done
-
-
-fi
-
 
 
 
@@ -9571,12 +9466,9 @@ LTLIBOBJS=$ac_ltlibobjs
 CFLAGS="${CFLAGS} ${CPPFLAGS}"; CPPFLAGS=""
 # Must define -DFFI_BUILDING when linking statically, see commentary of FFI_API
      # in ffi.h for details.
-     if test "x$with_libffi" = xyes
-then :
-  if test "x$enable_staticffi" = xyes
+     if test "x$enable_staticffi" = xyes
 then :
   as_fn_append DEFS " -DFFI_BUILDING=static"
-fi
 fi
 
 : "${CONFIG_STATUS=./config.status}"
