@@ -10,15 +10,13 @@ on:
         options:
           - '["core-9-0-0"]'
           - '["core-9-0-5"]'
-          - '["core-8-6-10"]'
-          - '["core-8-6-19"]'
+          - '["core-9-1-0"]'
           - '["main"]'
-          - '["core-8-6-branch"]'
           - '["core-9-0-branch"]'
           - '["core-9-1-branch"]'
-          - '["core-8-6-10", "core-9-0-0", "core-9-1-0"]'
-          - '["core-8-6-10", "core-8-6-19", "core-9-0-0", "core-9-0-5", "core-9-1-0"]'
-        default: '["core-8-6-10", "core-9-0-0"]'
+          - '["core-9-0-0", "core-9-1-0"]'
+          - '["core-9-0-0", "core-9-0-5", "core-9-1-0"]'
+        default: '["core-9-0-0"]'
       runners:  # User input for selecting OS
         description: 'OS version'
         required: true
@@ -31,7 +29,8 @@ on:
           - '["ubuntu-24.04-arm"]'
           - '["ubuntu-26.04"]'
           - '["ubuntu-26.04-arm"]'
-          - '["ubuntu-22.04", "ubuntu-22.04-arm", "ubuntu-24.04", "ubuntu-24.04-arm", "ubuntu-26.04", "ubuntu-26.04-arm"]'
+          - '["ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04"]'
+          - '["ubuntu-22.04-arm", "ubuntu-24.04-arm", "ubuntu-26.04-arm"]'
         default: '["ubuntu-latest"]'
       run-tests: # Whether tests should be run
         description: 'Run tests as well'
@@ -51,7 +50,7 @@ jobs:
 
     steps:
     - name: Setup Tcl
-      uses: apnadkarni/tcl-setup@v3-dev
+      uses: apnadkarni/tcl-setup@v4
       with:
         tcl-tag: ${{ matrix.tcl-tag }}
 
@@ -62,7 +61,7 @@ jobs:
        sudo apt-get install -y uuid-dev libffi-dev
 
     - name: Build with libffi extension
-      uses: apnadkarni/tcl-build-extension@v3-dev
+      uses: apnadkarni/tcl-build-extension@v4
       with:
         build-subdir: 'build-with-libffi'
         run-tests: ${{ inputs.run-tests }}
