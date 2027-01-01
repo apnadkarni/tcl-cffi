@@ -6,6 +6,10 @@
 #endif
 
 #include "tcl.h"
+#if TCL_MAJOR_VERSION < 9
+#error This version of cffi requires Tcl 9. Build is using version $(TCL_MAJOR_VERSION).
+#endif
+
 #include <sys/types.h>
 #include <stddef.h>
 #include <assert.h>

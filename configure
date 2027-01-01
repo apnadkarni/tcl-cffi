@@ -4141,6 +4141,13 @@ printf "%s\n" "#define BUILD_${PACKAGE_NAME} /**/" >>confdefs.h
 
 
 
+if test "$TCL_MAJOR_VERSION" != "9"
+then :
+
+          as_fn_error $? "The cffi extension requires Tcl 9" "$LINENO" 5
+
+fi
+
 #--------------------------------------------------------------------
 # Load the tkConfig.sh file if necessary (Tk extension)
 #--------------------------------------------------------------------

@@ -27,8 +27,8 @@
 
 @call :build 9.0.0 mingw64 --enable-64bit || goto abort
 @call :build 9.0.0 mingw32 || goto abort
-@call :build 8.6.10 mingw64 --enable-64bit || goto abort
-@call :build 8.6.10 mingw32 || goto abort
+rem @call :build 8.6.10 mingw64 --enable-64bit || goto abort
+rem @call :build 8.6.10 mingw32 || goto abort
 
 @endlocal
 @exit /b 0

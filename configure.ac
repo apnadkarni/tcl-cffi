@@ -41,6 +41,10 @@ AC_CONFIG_AUX_DIR(tclconfig)
 TEA_PATH_TCLCONFIG
 TEA_LOAD_TCLCONFIG
 
+AS_IF([test "$TCL_MAJOR_VERSION" != "9"], [
+          AC_MSG_ERROR([The cffi extension requires Tcl 9])
+      ])
+
 #--------------------------------------------------------------------
 # Load the tkConfig.sh file if necessary (Tk extension)
 #--------------------------------------------------------------------

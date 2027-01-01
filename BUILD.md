@@ -213,22 +213,23 @@ nmake /f makefile.vc OPTS=dyncall INSTALLDIR=d:\tcl\debug\x64 EXTDIR=d:\src\tcl-
 Note the path to the `dyncall` *installation* directory has to be specified in
 the command as the `EXTDIR` variable.
 
-### Building with MinGW-w64/gcc using `libffi` back end
+### Building with MinGW64 using `libffi` back end
 
 As an alternative to Visual C++, the package may also be build with the
-MinGW-w64 gcc compiler suite. This follows almost the same exact method as the
-Unix builds described above as the steps below illustrate. NOTE: one
-difference - the --enable-64bit option for 64-bit builds must be specified else
-`make install` installs into the wrong directory.
+MinGW-w64 compiler suite. This follows almost the same exact method as the Unix
+builds described above. NOTE: one difference - the --enable-64bit option for
+64-bit builds must be specified else `make install` installs into the wrong
+directory.
 
 For MinGW-w64, libffi can be installed with the following commands.
 
 ```
-pacboy sync libffi:i libffi:x
+pacboy sync libffi:x
 ```
 
-The `:i` and `:x` suffixes correspond to `gcc` 32- and 64-bit libraries
-respectively. For `clang` these would be `z` and `c` instead.
+The `:x` suffix corresponds to `gcc` 64-bit libraries respectively.
+For `clang` this would be `c` instead. 32-bit builds are not supported as
+support has been dropped by MinGW64.
 
 **The libffi version must be at least 3.4.4 as earlier versions have a stack
 corruption bug on x86 platforms.**

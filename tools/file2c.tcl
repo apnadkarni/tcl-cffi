@@ -2,6 +2,11 @@
 #
 # Generate a C array based on file content.
 
+if {![package vsatisfies [package require Tcl] 9]} {
+    puts stderr "\nERROR: The cffi extension requires Tcl 9."
+    exit 1
+}
+
 proc usage {} {
     puts stderr "Usage: [file tail [info nameofexecutable]] $::argv0 ?options? ?inputfile ...?"
     puts stderr "Options:"

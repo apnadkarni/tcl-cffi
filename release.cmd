@@ -5,8 +5,8 @@
 :: Tcl installations
 @set dir90x64=c:\Tcl\9.0.0\x64
 @set dir90x86=c:\Tcl\9.0.0\x86
-@set dir86x64=c:\Tcl\8.6.10\x64
-@set dir86x86=c:\Tcl\8.6.10\x86
+rem @set dir86x64=c:\Tcl\8.6.10\x64
+rem @set dir86x86=c:\Tcl\8.6.10\x86
 
 :: Should not have to change anything after this line
 
@@ -37,11 +37,11 @@ powershell .\release.ps1 %dir90x64% %outdir% x64
 powershell .\release.ps1 %dir90x86% %outdir% x86
 @if ERRORLEVEL 1 goto abort
 
-powershell .\release.ps1 %dir86x64% %outdir% x64
-@if ERRORLEVEL 1 goto abort
+rem powershell .\release.ps1 %dir86x64% %outdir% x64
+rem @if ERRORLEVEL 1 goto abort
 
-powershell .\release.ps1 %dir86x86% %outdir% x86
-@if ERRORLEVEL 1 goto abort
+rem powershell .\release.ps1 %dir86x86% %outdir% x86
+rem @if ERRORLEVEL 1 goto abort
 
 echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}] | %dir90x64%\bin\tclsh90.exe
 @if ERRORLEVEL 1 goto abort
@@ -49,11 +49,11 @@ echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}
 echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}] | %dir90x86%\bin\tclsh90.exe
 @if ERRORLEVEL 1 goto abort
 
-echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}] | %dir86x64%\bin\tclsh86t.exe
-@if ERRORLEVEL 1 goto abort
+rem echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}] | %dir86x64%\bin\tclsh86t.exe
+rem @if ERRORLEVEL 1 goto abort
 
-echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}] | %dir86x86%\bin\tclsh86t.exe
-@if ERRORLEVEL 1 goto abort
+rem echo lappend auto_path %outdiru%; exit [catch {puts [package require %package%]}] | %dir86x86%\bin\tclsh86t.exe
+rem @if ERRORLEVEL 1 goto abort
 
 cd %outdir%\.. && zip -r %pkgdir%.zip %pkgdir% || goto abort
 

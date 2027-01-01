@@ -21,9 +21,9 @@ Update Docs
 Run release.cmd to generate Windows binary distribution under `dist/cffi-VERSION`.
 Alternative, run release-mingw.cmd to generate Windows binaries using MinGW
 instead. The binaries will be under dist/mingw/cffi-VERSION.
-This will build the binaries for Tcl 8.6 and 9 for both x86 and x64.
+This will build the binaries for Tcl 9 for both x86 and x64.
 
-Unzip into distribution into each of the 8.6 and 9.0 directories for
+Unzip into distribution into the 9.0 directories for
 x86 and x64. Test that the package loads successfully.
 
 ## Source code archives
